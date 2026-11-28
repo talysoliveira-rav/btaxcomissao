@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import { LogoMark } from "@/components/logo";
 import { Lily, Lotus, Orchid } from "@/components/flowers";
-import { PLANS, SETUP_FEE, waLink } from "@/lib/plans";
+import { PLANS, waLink } from "@/lib/plans";
 import { BoardMock, HeroMock, PerishMock, SelectionMock, ShoppingMock } from "./landing-mocks";
 
 export const metadata: Metadata = {
@@ -84,7 +84,7 @@ const FEATURES = [
 
 const STEPS = [
   { icon: MessageCircle, title: "Conversa rápida", text: "Entendemos como sua floricultura funciona hoje: canais, entregas, compras e principais dores." },
-  { icon: Flower2, title: "Implantação", text: "Cadastramos seu catálogo com fotos, fichas técnicas, insumos e montamos sua vitrine online." },
+  { icon: Flower2, title: "Seu catálogo pronto", text: "Cadastramos seu catálogo com fotos, fichas técnicas e insumos, e montamos sua vitrine online." },
   { icon: Rocket, title: "Mão na massa", text: "Treinamos sua equipe e acompanhamos as primeiras semanas até a rotina rodar sozinha." },
 ];
 
@@ -93,7 +93,7 @@ const FAQ = [
   ["Meus clientes precisam baixar aplicativo?", "Não. Eles recebem um link da sua vitrine ou de uma seleção, escolhem pelas fotos e o pedido chega no seu WhatsApp."],
   ["Funciona para mais de uma loja?", "Sim. No plano Premium você gerencia várias lojas na mesma conta, com estoques e pedidos separados."],
   ["Minha equipe pode usar?", "Sim. Cada pessoa tem o próprio acesso e você decide quem é administrador ou equipe."],
-  ["Tem fidelidade?", "Não. A mensalidade é mês a mês. A implantação é paga uma única vez."],
+  ["Tem fidelidade?", "Não. A mensalidade é mês a mês e você pode cancelar quando quiser."],
   ["Meus dados ficam seguros?", "Sim. Cada floricultura só enxerga os próprios dados, e o acesso é protegido por senha individual para cada pessoa da equipe."],
 ];
 
@@ -141,7 +141,7 @@ export default function Home() {
                 </a>
               </div>
               <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-stone-600">
-                {["Sem instalar nada", "Implantação feita por nós", "Sem fidelidade"].map((t) => (
+                {["Sem instalar nada", "Funciona no celular", "Sem fidelidade"].map((t) => (
                   <li key={t} className="flex items-center gap-1.5"><Check className="h-4 w-4 text-brand-600" aria-hidden /> {t}</li>
                 ))}
               </ul>
@@ -238,7 +238,7 @@ export default function Home() {
         {/* Como funciona */}
         <section className="py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <SectionTitle eyebrow="Como funciona" title="Você não começa do zero" text="A gente implanta com você. Em poucos dias, sua floricultura está rodando no Florescer." />
+            <SectionTitle eyebrow="Como funciona" title="Você não começa do zero" text="A gente configura com você. Em poucos dias, sua floricultura está rodando no Florescer." />
             <ol className="mt-14 grid gap-5 md:grid-cols-3">
               {STEPS.map(({ icon: Icon, title, text }, i) => (
                 <li key={title} className="surface relative rounded-3xl border p-6">
@@ -256,7 +256,7 @@ export default function Home() {
         <section id="planos" className="relative scroll-mt-20 border-y border-white/70 bg-white/50 py-24 backdrop-blur">
           <Lotus className="pointer-events-none absolute -right-20 bottom-0 h-80 w-80 text-brand-500/10" strokeWidth={1} />
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <SectionTitle eyebrow="Planos" title="Escolha o momento da sua floricultura" text={`Mensalidade sem fidelidade. Implantação única de ${brl(SETUP_FEE)} nos planos Essencial e Profissional.`} />
+            <SectionTitle eyebrow="Planos" title="Escolha o momento da sua floricultura" text="Mensalidade sem fidelidade. Cancele quando quiser." />
             <div className="mt-14 grid gap-5 lg:grid-cols-3">
               {PLANS.map((p) => (
                 <div
@@ -274,7 +274,6 @@ export default function Home() {
                         <span className="text-4xl font-semibold tracking-tight text-stone-900">{brl(p.price)}</span>
                         <span className="pb-1 text-sm text-stone-500">/mês</span>
                       </p>
-                      <p className="mt-1 text-xs text-stone-500">{p.setupIncluded ? "Implantação inclusa" : `+ implantação de ${brl(SETUP_FEE)} (uma vez)`}</p>
                     </>
                   ) : (
                     <>
@@ -328,7 +327,7 @@ export default function Home() {
             <Lotus className="pointer-events-none absolute -bottom-16 -right-10 h-72 w-72 text-white/15" strokeWidth={1} />
             <HandHeart className="mx-auto h-10 w-10 opacity-90" aria-hidden />
             <h2 className="mx-auto mt-4 max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">Vamos fazer sua floricultura florescer?</h2>
-            <p className="mx-auto mt-3 max-w-xl text-white/85">Conte como funciona sua loja hoje. A gente mostra o Florescer com o seu catálogo e monta a implantação com você.</p>
+            <p className="mx-auto mt-3 max-w-xl text-white/85">Conte como funciona sua loja hoje. A gente mostra o Florescer funcionando com o seu catálogo.</p>
             <a href={WA_DEMO} target="_blank" rel="noopener" className="mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3.5 text-base font-semibold text-brand-700 shadow-lg transition hover:scale-[1.02]">
               <WhatsIcon className="h-5 w-5" /> Falar no WhatsApp
             </a>

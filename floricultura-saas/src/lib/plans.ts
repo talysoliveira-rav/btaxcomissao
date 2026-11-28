@@ -7,8 +7,6 @@ export const CONTACT_WHATSAPP = "5541999689700";
 
 export const waLink = (text: string) => `https://wa.me/${CONTACT_WHATSAPP}?text=${encodeURIComponent(text)}`;
 
-export const SETUP_FEE = 497;
-
 export type Plan = {
   key: string;
   name: string;
@@ -16,7 +14,6 @@ export type Plan = {
   price: number | null;
   tagline: string;
   highlight?: boolean;
-  setupIncluded?: boolean;
   features: string[];
 };
 
@@ -56,13 +53,11 @@ export const PLANS: Plan[] = [
     name: "Premium",
     price: null,
     tagline: "Para redes, mais de uma loja ou quem quer tudo sob medida",
-    setupIncluded: true,
     features: [
       "Tudo do Profissional",
       "Várias lojas na mesma conta",
       "Usuários ilimitados",
       "Vitrine no seu próprio domínio",
-      "Implantação completa inclusa",
       "Acompanhamento mensal de resultados",
     ],
   },
