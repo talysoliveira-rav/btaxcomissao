@@ -90,6 +90,9 @@ export function StoreFooter() {
       <Link href="/" className="inline-flex items-center gap-1.5 hover:text-stone-800">
         Vitrine criada com <LogoMark className="h-4 w-4" /> <b className="font-semibold">Florescer</b>
       </Link>
+      <p className="mt-2">
+        <Link href="/privacidade" className="hover:text-stone-800">Privacidade</Link> · <Link href="/termos" className="hover:text-stone-800">Termos</Link>
+      </p>
     </footer>
   );
 }

@@ -342,6 +342,8 @@ export default function Home() {
             <Link href="/login" className="hover:text-stone-800">Entrar</Link>
             <Link href="/signup" className="hover:text-stone-800">Criar conta</Link>
             <a href={WA_DEMO} target="_blank" rel="noopener" className="hover:text-stone-800">Contato</a>
+            <Link href="/termos" className="hover:text-stone-800">Termos de Uso</Link>
+            <Link href="/privacidade" className="hover:text-stone-800">Privacidade</Link>
           </nav>
         </div>
       </footer>
