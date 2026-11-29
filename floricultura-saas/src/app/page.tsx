@@ -25,6 +25,8 @@ import { Lily, Lotus, Orchid } from "@/components/flowers"
 import AosProvider from "@/components/jp/animation/aos-provider"
 import { BlurText, BorderBeam, GradientText, Magnetic, Marquee, Petals, ScrollProgress, SpotlightCard, TiltCard } from "@/components/magic/effects"
 import { HeroItem, HeroStagger, HeroVisual } from "./landing-hero"
+import { Parallax, ScaleOnScroll, ScrollHeader, ScrollRevealText, ScrollStem, StepsLine } from "@/components/magic/scroll"
+import { DemoVideo } from "./landing-video"
 import { PLANS, waLink } from "@/lib/plans"
 import {
   BoardMock,
@@ -97,10 +99,13 @@ function SectionTitle({
   eyebrow,
   title,
   text,
+  reveal = false,
 }: {
   eyebrow: string
   title: string
   text?: string
+  /** título "acende" palavra por palavra conforme a rolagem */
+  reveal?: boolean
 }) {
   return (
     <div
@@ -111,7 +116,7 @@ function SectionTitle({
         {eyebrow}
       </p>
       <h2 className="mt-3 text-3xl font-semibold leading-tight tracking-tight text-stone-900 sm:text-4xl">
-        {title}
+        {reveal ? <ScrollRevealText text={title} /> : title}
       </h2>
       {text && (
         <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-stone-600 sm:text-base">
@@ -276,7 +281,7 @@ export default function Home() {
       <ScrollProgress />
 
       {/* Cabeçalho: permanece estável para não competir com o conteúdo. */}
-      <header className="glass-strong sticky top-0 z-40 border-b border-white/70">
+      <ScrollHeader className="glass-strong sticky top-0 z-40 border-b border-white/70">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:px-6">
           <Link
             href="/"
@@ -314,7 +319,7 @@ export default function Home() {
             </CtaWhats>
           </div>
         </div>
-      </header>
+      </ScrollHeader>
 
       <main>
         {/* Hero: entrada em cascata, painel com profundidade, pétalas caindo bem de leve. */}
@@ -393,12 +398,25 @@ export default function Home() {
           </div>
         </section>
 
+        {/* Demonstração em vídeo (Remotion) */}
+        <section className="relative px-4 py-16 sm:px-6 sm:py-20 lg:py-24">
+          <SectionTitle
+            eyebrow="Veja em 15 segundos"
+            title="Do pedido no WhatsApp ao relatório de vendas"
+            text="Um pedido de verdade passando pelo Florescer: vitrine, produção, estoque e resultado."
+          />
+          <div className="mt-10 sm:mt-14">
+            <DemoVideo />
+          </div>
+        </section>
+
         {/* Dores */}
         <section className="relative border-y border-white/70 bg-white/50 py-16 backdrop-blur sm:py-20">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <SectionTitle
               eyebrow="O dia a dia de quem vive de flores"
               title="Flor é bonita. A operação, nem tanto."
+              reveal
             />
             <div className="mt-9 grid gap-3 sm:mt-12 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
               {PAINS.map(({ icon: Icon, title, text }, index) => (
@@ -422,9 +440,11 @@ export default function Home() {
             <SectionTitle
               eyebrow="Funcionalidades"
               title="Tudo o que a floricultura precisa, num lugar só"
+              reveal
               text="Pensado para o balcão, para o ateliê e para quem compra na CEASA de madrugada."
             />
 
+            <ScrollStem marks={FEATURES.length}>
             <div className="mt-12 space-y-16 sm:mt-16 sm:space-y-24">
               {FEATURES.map((feature, index) => {
                 const Icon = feature.icon
@@ -471,6 +491,7 @@ export default function Home() {
                 )
               })}
             </div>
+            </ScrollStem>
 
             {/* Recursos complementares */}
             <div className="mt-16 grid gap-3 sm:mt-24 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
@@ -493,10 +514,9 @@ export default function Home() {
           className="relative isolate scroll-mt-24 overflow-hidden py-16 sm:py-20 lg:py-24"
         >
           <div className="absolute inset-0 -z-10 bg-[image:var(--rose-gradient)] opacity-[0.07]" />
-          <Orchid
-            className="pointer-events-none absolute -left-20 top-8 -z-10 h-56 w-56 text-brand-500/10 sm:-left-16 sm:h-72 sm:w-72"
-            strokeWidth={1}
-          />
+          <Parallax speed={0.25} className="pointer-events-none absolute -left-20 top-8 -z-10 sm:-left-16">
+            <Orchid className="h-56 w-56 text-brand-500/10 sm:h-72 sm:w-72" strokeWidth={1} />
+          </Parallax>
 
           <div className="mx-auto grid max-w-6xl items-center gap-9 px-4 sm:px-6 lg:grid-cols-2 lg:gap-12">
             <div data-aos="soft-up">
@@ -545,7 +565,8 @@ export default function Home() {
               text="A gente configura com você. Em poucos dias, sua floricultura está rodando no Florescer."
             />
 
-            <ol className="mt-10 grid gap-3 sm:mt-14 sm:gap-5 md:grid-cols-3">
+            <ol className="relative mt-10 grid gap-3 sm:mt-14 sm:gap-5 md:grid-cols-3">
+              <StepsLine />
               {STEPS.map(({ icon: Icon, title, text }, index) => (
                 <li
                   key={title}
@@ -572,10 +593,9 @@ export default function Home() {
           id="planos"
           className="relative scroll-mt-24 border-y border-white/70 bg-white/50 py-16 backdrop-blur sm:py-20 lg:py-24"
         >
-          <Lotus
-            className="pointer-events-none absolute -right-24 bottom-0 h-64 w-64 text-brand-500/10 sm:h-80 sm:w-80"
-            strokeWidth={1}
-          />
+          <Parallax speed={-0.2} className="pointer-events-none absolute -right-24 bottom-0">
+            <Lotus className="h-64 w-64 text-brand-500/10 sm:h-80 sm:w-80" strokeWidth={1} />
+          </Parallax>
           <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
             <SectionTitle
               eyebrow="Planos"
@@ -692,8 +712,8 @@ export default function Home() {
 
         {/* Chamada final */}
         <section className="px-4 pb-16 sm:px-6 sm:pb-20 lg:pb-24">
+          <ScaleOnScroll>
           <div
-            data-aos="soft-up"
             className="relative mx-auto max-w-6xl overflow-hidden rounded-[1.75rem] bg-[image:var(--rose-gradient)] px-5 py-12 text-center text-white shadow-[0_28px_75px_-34px_rgba(190,24,93,0.55)] sm:rounded-[2rem] sm:px-12 sm:py-16"
           >
             <Lily
@@ -724,6 +744,7 @@ export default function Home() {
               Falar no WhatsApp
             </a>
           </div>
+          </ScaleOnScroll>
         </section>
       </main>
 
