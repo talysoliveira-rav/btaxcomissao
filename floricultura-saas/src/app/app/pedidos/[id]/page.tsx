@@ -10,6 +10,7 @@ import {
 } from "@/lib/format";
 import type { Driver, Order, OrderItem, OrderStatus } from "@/lib/types";
 import { assignDriver, duplicateOrder, markPaid, setOrderStatus } from "../actions";
+import { Form } from "@/components/form";
 
 export const metadata = { title: "Pedido" };
 
@@ -46,10 +47,10 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
           <>
             <ButtonLink variant="secondary" href={`/app/pedidos/${o.id}/imprimir`}><Printer className="h-4 w-4" aria-hidden /> Imprimir</ButtonLink>
             {!closed && <ButtonLink variant="secondary" href={`/app/pedidos/${o.id}/editar`}>Editar</ButtonLink>}
-            <form action={duplicateOrder}>
+            <Form action={duplicateOrder}>
               <input type="hidden" name="id" value={o.id} />
               <Button variant="ghost">Duplicar</Button>
-            </form>
+            </Form>
           </>
         }
       />
@@ -70,29 +71,29 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         {!closed && (
           <div className="mt-4 flex flex-wrap items-end gap-2 border-t border-stone-100 pt-4">
             {next && (
-              <form action={setOrderStatus} className="flex flex-wrap items-end gap-2">
+              <Form action={setOrderStatus} success="Status do pedido atualizado" className="flex flex-wrap items-end gap-2">
                 <input type="hidden" name="id" value={o.id} />
                 <input type="hidden" name="status" value={next} />
                 {next === "entregue" && <Input name="delivery_proof" placeholder="Recebido por… (opcional)" className="w-56" />}
                 <Button variant={next === "entregue" ? "leaf" : "primary"}>Avançar para “{STATUS_LABEL[next]}”</Button>
-              </form>
+              </Form>
             )}
-            <form action={setOrderStatus}>
+            <Form action={setOrderStatus} success="Status do pedido atualizado">
               <input type="hidden" name="id" value={o.id} />
               <input type="hidden" name="status" value="cancelado" />
               <ConfirmButton variant="danger" message={`Cancelar o pedido #${o.number}?${o.stock_consumed ? " Os insumos voltarão ao estoque." : ""}`}>
                 Cancelar pedido
               </ConfirmButton>
-            </form>
+            </Form>
             {(next === "em_producao") && <p className="text-xs text-stone-500">Ao entrar em produção, os insumos da ficha técnica são baixados do estoque.</p>}
           </div>
         )}
         {o.status === "cancelado" && (
-          <form action={setOrderStatus} className="mt-4 border-t border-stone-100 pt-4">
+          <Form action={setOrderStatus} success="Status do pedido atualizado" className="mt-4 border-t border-stone-100 pt-4">
             <input type="hidden" name="id" value={o.id} />
             <input type="hidden" name="status" value="novo" />
             <Button variant="secondary">Reabrir pedido</Button>
-          </form>
+          </Form>
         )}
       </Card>
 
@@ -177,26 +178,26 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
               {o.payment_method && <span className="ml-2 text-stone-600">{o.payment_method}</span>}
             </p>
             {o.payment_status === "pendente" && (
-              <form action={markPaid} className="mt-3 flex gap-2">
+              <Form action={markPaid} success="Pagamento marcado como pago" className="mt-3 flex gap-2">
                 <input type="hidden" name="id" value={o.id} />
                 <Select name="payment_method" defaultValue={o.payment_method ?? "Pix"}>
                   {PAYMENT_METHODS.map((m) => <option key={m}>{m}</option>)}
                 </Select>
                 <Button variant="leaf">Marcar pago</Button>
-              </form>
+              </Form>
             )}
           </Card>
 
           {o.fulfillment === "entrega" && (
             <Card title="Entregador">
-              <form action={assignDriver} className="flex gap-2">
+              <Form action={assignDriver} success="Entregador definido" className="flex gap-2">
                 <input type="hidden" name="id" value={o.id} />
                 <Select name="driver_id" defaultValue={o.driver_id ?? ""}>
                   <option value="">— sem entregador —</option>
                   {((drivers ?? []) as Driver[]).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
                 </Select>
                 <Button variant="secondary">Salvar</Button>
-              </form>
+              </Form>
               {(drivers ?? []).length === 0 && <p className="mt-2 text-xs text-stone-500">Cadastre entregadores em <Link className="underline" href="/app/configuracoes">Configurações</Link>.</p>}
             </Card>
           )}

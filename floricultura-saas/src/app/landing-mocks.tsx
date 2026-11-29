@@ -1,6 +1,7 @@
 /* Miniaturas ilustrativas das telas do Florescer, usadas na landing page. */
 import { ArrowRight, Bike, Clock, Hourglass, MapPin, ShoppingBasket, Sparkles, Store, TriangleAlert, Wallet } from "lucide-react";
 import { LogoMark } from "@/components/logo";
+import { BorderBeam } from "@/components/magic/effects";
 import { Rose, Sunflower, Tulip } from "@/components/flowers";
 
 const Frame = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => (
@@ -15,6 +16,7 @@ export function HeroMock() {
 
       {/* painel */}
       <div className="glass-strong relative overflow-hidden rounded-3xl border border-white shadow-[0_30px_80px_-30px_rgb(157_23_77/0.45)]">
+        <BorderBeam duration={10} radius={24} />
         <div className="flex items-center gap-2 border-b border-stone-200/60 px-4 py-3">
           <LogoMark className="h-6 w-6" />
           <span className="text-sm font-semibold">Florescer</span>

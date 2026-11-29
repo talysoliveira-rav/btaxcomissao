@@ -10,10 +10,10 @@ export function OnboardingForm() {
     <form action={action} className="space-y-4">
       {state.error && <Alert>{state.error}</Alert>}
       <Field label="Nome da floricultura">
-        <Input name="name" required placeholder="Ex.: Flor de Lis" />
+        <Input name="name" required maxLength={80} placeholder="Ex.: Flor de Lis" />
       </Field>
       <Field label="WhatsApp / telefone (opcional)">
-        <Input name="phone" placeholder="(11) 99999-9999" />
+        <Input name="phone" mask="phone" />
       </Field>
       <SubmitButton className="w-full" pendingText="Criando…">Criar minha floricultura</SubmitButton>
     </form>

@@ -9,6 +9,7 @@ import { ConfirmButton } from "@/components/confirm-button";
 import { dateBR, money, STATUS_COLOR, STATUS_LABEL, whatsappLink } from "@/lib/format";
 import type { Customer, CustomerAddress, Order, SpecialDate } from "@/lib/types";
 import { addAddress, addSpecialDate, deleteCustomer, removeAddress, removeSpecialDate, updateCustomer } from "../actions";
+import { Form } from "@/components/form";
 
 export const metadata = { title: "Cliente" };
 
@@ -57,21 +58,21 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
                 {((dates ?? []) as SpecialDate[]).map((d) => (
                   <li key={d.id} className="flex items-center justify-between py-2 text-sm">
                     <span><Badge className="mr-2 bg-brand-50 text-brand-700">{String(d.day).padStart(2, "0")} {MONTHS[d.month - 1]}</Badge>{d.title}{d.person_name && <span className="text-stone-500"> · {d.person_name}</span>}</span>
-                    <form action={removeSpecialDate}>
+                    <Form action={removeSpecialDate} success="Data removida">
                       <input type="hidden" name="id" value={d.id} /><input type="hidden" name="customer_id" value={c.id} />
                       <button className="text-xs text-red-600 hover:underline">remover</button>
-                    </form>
+                    </Form>
                   </li>
                 ))}
               </ul>
             )}
-            <form action={addSpecialDate} className="grid gap-2 border-t border-stone-100 pt-3 sm:grid-cols-4">
+            <Form action={addSpecialDate} success="Data especial adicionada" resetOnSuccess className="grid gap-2 border-t border-stone-100 pt-3 sm:grid-cols-4">
               <input type="hidden" name="customer_id" value={c.id} />
               <Input name="title" required placeholder="Ex.: Aniversário da esposa" className="sm:col-span-2" />
               <Input name="person_name" placeholder="Nome da pessoa" />
               <Input name="date" type="date" required aria-label="Data (o ano é ignorado)" />
               <Button variant="secondary" className="sm:col-span-4 sm:justify-self-start">Adicionar data</Button>
-            </form>
+            </Form>
           </Card>
 
           <Card icon={MapPin} title="Endereços">
@@ -83,15 +84,15 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
                       {a.label && <b>{a.label}: </b>}{a.street}, {a.number}{a.complement && ` — ${a.complement}`}
                       <span className="block text-xs text-stone-500">{[a.neighborhood, a.city, a.state, a.zip].filter(Boolean).join(" · ")}{a.reference && ` · Ref.: ${a.reference}`}</span>
                     </span>
-                    <form action={removeAddress}>
+                    <Form action={removeAddress} success="Endereço removido">
                       <input type="hidden" name="id" value={a.id} /><input type="hidden" name="customer_id" value={c.id} />
                       <button className="text-xs text-red-600 hover:underline">remover</button>
-                    </form>
+                    </Form>
                   </li>
                 ))}
               </ul>
             )}
-            <form action={addAddress} className="grid grid-cols-6 gap-2 border-t border-stone-100 pt-3">
+            <Form action={addAddress} success="Endereço adicionado" resetOnSuccess className="grid grid-cols-6 gap-2 border-t border-stone-100 pt-3">
               <input type="hidden" name="customer_id" value={c.id} />
               <Input name="label" placeholder="Apelido (Casa, Mãe…)" className="col-span-6 sm:col-span-2" />
               <Input name="street" required placeholder="Rua" className="col-span-4 sm:col-span-3" />
@@ -100,10 +101,10 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
               <Input name="neighborhood" placeholder="Bairro" className="col-span-3 sm:col-span-2" />
               <Input name="city" placeholder="Cidade" className="col-span-4 sm:col-span-1" />
               <Input name="state" placeholder="UF" maxLength={2} className="col-span-2 sm:col-span-1" />
-              <Input name="zip" placeholder="CEP" className="col-span-2" />
+              <Input name="zip" mask="cep" placeholder="CEP" className="col-span-2" />
               <Input name="reference" placeholder="Ponto de referência" className="col-span-4" />
               <Button variant="secondary" className="col-span-6 justify-self-start">Adicionar endereço</Button>
-            </form>
+            </Form>
           </Card>
 
           <Card icon={ClipboardList} title="Histórico de pedidos">
@@ -127,19 +128,19 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
         </div>
 
         <Card title="Dados do cliente">
-          <form action={updateCustomer} className="space-y-3">
+          <Form action={updateCustomer} success="Cliente atualizado" className="space-y-3">
             <input type="hidden" name="id" value={c.id} />
-            <Field label="Nome"><Input name="name" required defaultValue={c.name} /></Field>
-            <Field label="Telefone / WhatsApp"><Input name="phone" defaultValue={c.phone ?? ""} /></Field>
-            <Field label="E-mail"><Input name="email" type="email" defaultValue={c.email ?? ""} /></Field>
-            <Field label="CPF/CNPJ"><Input name="document" defaultValue={c.document ?? ""} /></Field>
+            <Field label="Nome"><Input name="name" required maxLength={120} defaultValue={c.name} /></Field>
+            <Field label="Telefone / WhatsApp"><Input name="phone" mask="phone" defaultValue={c.phone ?? ""} /></Field>
+            <Field label="E-mail"><Input name="email" type="email" maxLength={254} autoComplete="email" defaultValue={c.email ?? ""} /></Field>
+            <Field label="CPF/CNPJ"><Input name="document" mask="document" defaultValue={c.document ?? ""} /></Field>
             <Field label="Observações"><Textarea name="notes" defaultValue={c.notes ?? ""} /></Field>
             <SubmitButton>Salvar</SubmitButton>
-          </form>
-          <form action={deleteCustomer} className="mt-3 border-t border-stone-100 pt-3">
+          </Form>
+          <Form action={deleteCustomer} className="mt-3 border-t border-stone-100 pt-3">
             <input type="hidden" name="id" value={c.id} />
             <ConfirmButton variant="danger" message="Excluir este cliente? Os pedidos são mantidos sem vínculo.">Excluir cliente</ConfirmButton>
-          </form>
+          </Form>
         </Card>
       </div>
     </>

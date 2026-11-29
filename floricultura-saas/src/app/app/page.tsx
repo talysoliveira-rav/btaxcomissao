@@ -7,18 +7,19 @@ import { Badge, ButtonLink, Card, Empty, PageHeader, Stat } from "@/components/u
 import { money, num, PERIOD_LABEL, STATUS_COLOR, STATUS_LABEL, todayISO, dateBR, whatsappLink } from "@/lib/format";
 import type { Order, Supply, UpcomingDate } from "@/lib/types";
 import { OnboardingChecklist } from "./onboarding-checklist";
+import { TrendArea } from "@/components/charts";
+import { BlurFade } from "@/components/magic/blur-fade";
 
 export const metadata = { title: "Início" };
 
-export default async function Dashboard({ searchParams }: { searchParams: Promise<{ senha?: string }> }) {
-  const { senha } = await searchParams;
+export default async function Dashboard() {
   const { org } = await getOrgContext();
   const supabase = await createClient();
   const today = todayISO();
   const onboardingHidden = (await cookies()).get(ONBOARDING_HIDDEN_COOKIE)?.value === "1";
   const monthStart = today.slice(0, 8) + "01";
 
-  const [todayRes, pendingRes, suppliesRes, datesRes, monthRes, expiringRes] = await Promise.all([
+  const [todayRes, pendingRes, suppliesRes, datesRes, monthRes, expiringRes, trendRes] = await Promise.all([
     supabase
       .from("orders")
       .select("*, customers(name, phone), drivers(name)")
@@ -38,6 +39,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       .gt("remaining", 0)
       .lte("expires_at", todayISO(2))
       .order("expires_at"),
+    supabase.from("orders").select("total, created_at").eq("org_id", org.id).neq("status", "cancelado").gte("created_at", `${todayISO(-13)}T00:00:00-03:00`),
   ]);
 
   const todayOrders = (todayRes.data ?? []) as Order[];
@@ -46,6 +48,15 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const monthRevenue = (monthRes.data ?? []).reduce((a, o: { total: number }) => a + Number(o.total), 0);
   const delivered = todayOrders.filter((o) => o.status === "entregue").length;
   const expiring = (expiringRes.data ?? []) as unknown as { id: string; remaining: number; unit_cost: number; expires_at: string; supplies: { name: string; unit: string; cost: number } }[];
+  // vendas por dia (14 dias), no fuso de São Paulo
+  const days14 = Array.from({ length: 14 }, (_, i) => todayISO(-(13 - i)));
+  const byDay = new Map(days14.map((d) => [d, 0]));
+  for (const o of (trendRes.data ?? []) as { total: number; created_at: string }[]) {
+    const d = new Date(o.created_at).toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
+    if (byDay.has(d)) byDay.set(d, (byDay.get(d) ?? 0) + Number(o.total));
+  }
+  const trend = days14.map((d) => ({ label: dateBR(d).slice(0, 5), value: byDay.get(d) ?? 0 }));
+  const trendTotal = trend.reduce((a, b) => a + b.value, 0);
   const atRisk = expiring.reduce((a, b) => a + Number(b.remaining) * (Number(b.unit_cost) || Number(b.supplies.cost) || 0), 0);
 
   return (
@@ -60,17 +71,30 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         }
       />
 
-      {senha === "ok" && (
-        <p role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800">Senha alterada com sucesso.</p>
-      )}
       {!onboardingHidden && <OnboardingChecklist orgId={org.id} />}
 
-      <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+      <div className="stagger-children grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
         <Stat icon={Truck} label="Entregas hoje" value={`${delivered}/${todayOrders.length}`} hint="entregues / total" href="/app/entregas" />
         <Stat icon={ClipboardList} label="Aguardando produção" value={pendingRes.count ?? 0} hint="pedidos novos ou confirmados" href="/app/producao?periodo=todos" />
         <Stat icon={AlertTriangle} tone={lowStock.length ? "warn" : "default"} label="Estoque baixo" value={lowStock.length} hint="insumos no mínimo ou abaixo" href="/app/estoque?baixo=1" />
-        <Stat icon={TrendingUp} label="Vendas do mês" value={money(monthRevenue)} hint={`${monthRes.data?.length ?? 0} pedidos`} href="/app/relatorios" />
+        <Stat icon={TrendingUp} label="Vendas do mês" value={monthRevenue} format="money" hint={`${monthRes.data?.length ?? 0} pedidos`} href="/app/relatorios" />
       </div>
+
+      <BlurFade delay={0.15} className="mt-6">
+        <Card
+          icon={TrendingUp}
+          title="Vendas dos últimos 14 dias"
+          actions={<span className="text-xs text-stone-500">Total <b className="font-semibold text-stone-800">{money(trendTotal)}</b></span>}
+        >
+          {trendTotal === 0 ? (
+            <Empty icon={TrendingUp} title="Ainda sem vendas nestes 14 dias" action={{ href: "/app/pedidos/novo", label: "Lançar pedido" }}>
+              Cada pedido lançado entra neste gráfico no dia em que foi criado.
+            </Empty>
+          ) : (
+            <TrendArea data={trend} name="Vendas" height={200} />
+          )}
+        </Card>
+      </BlurFade>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2" icon={Truck} title="Entregas de hoje" actions={<Link href="/app/entregas" className="text-xs font-medium text-brand-600">Ver agenda →</Link>}>

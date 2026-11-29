@@ -6,6 +6,7 @@ import { ButtonLink, Card, Empty, PageHeader, Stat, Table } from "@/components/u
 import { dateBR, todayISO } from "@/lib/format";
 import { offerActive, offerCandidates } from "@/lib/offers-server";
 import { CatalogTabs } from "../tabs";
+import { DualTrend } from "@/components/charts";
 
 export const metadata = { title: "Desempenho da vitrine" };
 
@@ -43,7 +44,6 @@ export default async function PerformancePage({ searchParams }: { searchParams: 
     views: events.filter((e) => e.day === d && (e.kind === "view_store" || e.kind === "view_selection")).length,
     clicks: events.filter((e) => e.day === d && e.kind === "click_whatsapp").length,
   }));
-  const maxDay = Math.max(1, ...perDay.map((x) => Math.max(x.views, x.clicks)));
 
   // por produto
   const byProduct = new Map<string, { views: number; clicks: number }>();
@@ -78,7 +78,7 @@ export default async function PerformancePage({ searchParams }: { searchParams: 
       />
       <CatalogTabs active="desempenho" offerAlerts={candidates.filter((c) => !offerActive(c.product)).length} />
 
-      <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+      <div className="stagger-children grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
         <Stat icon={Store} label="Visitas à vitrine" value={visits} hint={`${productViews} produto(s) vistos`} />
         <Stat icon={Link2} label="Seleções abertas" value={selectionViews} hint={<Link href="/app/catalogo/selecoes" className="underline">ver seleções</Link>} />
         <Stat icon={MousePointerClick} label="Cliques no WhatsApp" value={clicks} hint="pessoas que chamaram para pedir" />
@@ -94,22 +94,7 @@ export default async function PerformancePage({ searchParams }: { searchParams: 
       ) : (
         <div className="mt-6 grid gap-6 lg:grid-cols-3">
           <Card className="lg:col-span-3" icon={ChartColumn} title="Por dia">
-            <div className="mb-2 flex gap-4 text-xs text-stone-500">
-              <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-brand-300" /> Visitas</span>
-              <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-[#25D366]" /> Cliques no WhatsApp</span>
-            </div>
-            <div className="flex h-40 items-end gap-[3px]" role="img" aria-label="Visitas e cliques por dia">
-              {perDay.map((x) => (
-                <div key={x.d} className="flex h-full flex-1 items-end gap-px" title={`${dateBR(x.d)}: ${x.views} visita(s), ${x.clicks} clique(s)`}>
-                  <div className="flex-1 rounded-t-sm bg-brand-300" style={{ height: `${(x.views / maxDay) * 100}%`, minHeight: x.views ? 2 : 0 }} />
-                  <div className="flex-1 rounded-t-sm bg-[#25D366]" style={{ height: `${(x.clicks / maxDay) * 100}%`, minHeight: x.clicks ? 2 : 0 }} />
-                </div>
-              ))}
-            </div>
-            <div className="mt-1 flex justify-between text-[10px] text-stone-400">
-              <span>{dateBR(dayList[0]).slice(0, 5)}</span>
-              <span>{dateBR(dayList[dayList.length - 1]).slice(0, 5)}</span>
-            </div>
+            <DualTrend data={perDay.map((x) => ({ label: dateBR(x.d).slice(0, 5), a: x.views, b: x.clicks }))} names={{ a: "Visitas", b: "Cliques no WhatsApp" }} height={220} />
           </Card>
 
           <Card className="lg:col-span-2" title="Produtos que mais chamam atenção">

@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { extFor, randomName, resizeImage } from "@/lib/images";
 import type { ProductImage } from "@/lib/types";
 import { addProductImages, deleteProductImage, setCoverImage } from "./actions";
+import { toast } from "@/components/toast";
 
 const MAX_FILES = 8;
 
@@ -57,7 +58,7 @@ export function ImageManager({ orgId, productId, images }: { orgId: string; prod
             {i === 0 && <span className="absolute left-1.5 top-1.5 rounded-full bg-black/55 px-2 py-0.5 text-[10px] font-medium text-[#fff]">Capa</span>}
             <figcaption className="absolute inset-x-0 bottom-0 flex justify-end gap-1 bg-gradient-to-t from-black/60 to-transparent p-1.5 opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100">
               {i > 0 && (
-                <form action={(fd) => startTransition(() => setCoverImage(fd))}>
+                <form action={(fd) => startTransition(async () => { const r = await setCoverImage(fd); if (r?.error) toast.error(r.error); else toast.success("Capa atualizada"); })}>
                   <input type="hidden" name="id" value={img.id} />
                   <input type="hidden" name="product_id" value={productId} />
                   <button title="Usar como capa" aria-label="Usar como capa" className="grid h-7 w-7 place-items-center rounded-full bg-white/90 text-stone-800 hover:bg-white">
@@ -67,7 +68,7 @@ export function ImageManager({ orgId, productId, images }: { orgId: string; prod
               )}
               <form
                 action={(fd) => {
-                  if (confirm("Excluir esta foto?")) startTransition(() => deleteProductImage(fd));
+                  if (confirm("Excluir esta foto?")) startTransition(async () => { const r = await deleteProductImage(fd); if (r?.error) toast.error(r.error); else toast.success("Foto excluída"); });
                 }}
               >
                 <input type="hidden" name="id" value={img.id} />

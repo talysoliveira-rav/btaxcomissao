@@ -1,16 +1,23 @@
 import Link from "next/link";
 import { AuthForm } from "../auth-form";
+import { AuthAlert } from "../auth-ui";
 
 export const metadata = { title: "Entrar" };
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; erro?: string }> }) {
-  const { next, erro } = await searchParams;
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; erro?: string; confirmado?: string; saiu?: string }> }) {
+  const { next, erro, confirmado, saiu } = await searchParams;
   return (
     <>
-      <h1 className="mb-1 text-xl font-semibold">Entrar</h1>
+      <h1 className="mb-1 text-xl font-semibold">Que bom te ver de novo</h1>
       <p className="mb-5 text-sm text-stone-500">Acesse o painel da sua floricultura.</p>
+      {confirmado && (
+        <div className="mb-4"><AuthAlert kind="success"><b className="font-semibold">E-mail confirmado!</b> Agora é só entrar com seu e-mail e senha.</AuthAlert></div>
+      )}
       {erro === "link" && (
-        <p className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">O link do e-mail expirou ou já foi usado. Entre com sua senha ou peça um novo link.</p>
+        <div className="mb-4"><AuthAlert kind="info">Este link expirou ou já foi usado. Se você já confirmou o e-mail, é só entrar. Senão, tente entrar e peça um novo link.</AuthAlert></div>
+      )}
+      {saiu && !confirmado && !erro && (
+        <div className="mb-4"><AuthAlert kind="info">Você saiu da sua conta. Até logo!</AuthAlert></div>
       )}
       <AuthForm mode="login" next={next} />
       <p className="mt-3 text-center text-sm">

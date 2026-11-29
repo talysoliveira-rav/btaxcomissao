@@ -23,7 +23,8 @@ import {
 import { LogoMark } from "@/components/logo"
 import { Lily, Lotus, Orchid } from "@/components/flowers"
 import AosProvider from "@/components/jp/animation/aos-provider"
-import { MotionReveal } from "@/components/jp/animation/motion-reveal"
+import { BlurText, BorderBeam, GradientText, Magnetic, Marquee, Petals, ScrollProgress, SpotlightCard, TiltCard } from "@/components/magic/effects"
+import { HeroItem, HeroStagger, HeroVisual } from "./landing-hero"
 import { PLANS, waLink } from "@/lib/plans"
 import {
   BoardMock,
@@ -120,6 +121,19 @@ function SectionTitle({
     </div>
   )
 }
+
+const MARQUEE = [
+  { icon: ClipboardList, label: "Pedidos e cartões" },
+  { icon: Columns3, label: "Quadro de produção" },
+  { icon: Truck, label: "Entregas por turno" },
+  { icon: Hourglass, label: "Estoque com validade" },
+  { icon: ShoppingBasket, label: "Lista de compras automática" },
+  { icon: Store, label: "Vitrine online" },
+  { icon: MessageCircle, label: "Pedido direto no WhatsApp" },
+  { icon: CalendarHeart, label: "Datas especiais" },
+  { icon: Users, label: "Clientes e endereços" },
+  { icon: Sparkles, label: "Ofertas do dia" },
+]
 
 const PAINS = [
   {
@@ -259,6 +273,7 @@ export default function Home() {
   return (
     <div className="min-h-screen overflow-x-clip">
       <AosProvider />
+      <ScrollProgress />
 
       {/* Cabeçalho: permanece estável para não competir com o conteúdo. */}
       <header className="glass-strong sticky top-0 z-40 border-b border-white/70">
@@ -302,59 +317,79 @@ export default function Home() {
       </header>
 
       <main>
-        {/* Hero: Motion controla apenas os dois elementos de maior destaque. */}
-        <section className="relative isolate">
-          <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[34rem] bg-[radial-gradient(ellipse_at_top,rgba(244,114,182,0.11),transparent_68%)]" />
-          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-16 pt-12 sm:px-6 sm:pb-20 sm:pt-16 lg:grid-cols-[1.02fr_0.98fr] lg:gap-14 lg:pb-24 lg:pt-20">
-            <MotionReveal className="min-w-0" distance={14}>
-              <div>
-                <p className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1.5 text-[11px] font-medium text-brand-700 ring-1 ring-brand-100 sm:text-xs">
-                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                  Feito para floriculturas brasileiras
+        {/* Hero: entrada em cascata, painel com profundidade, pétalas caindo bem de leve. */}
+        <section className="relative isolate overflow-hidden">
+          <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[38rem] bg-[radial-gradient(ellipse_at_top,rgba(244,114,182,0.14),transparent_68%)]" />
+          <div className="hero-grid pointer-events-none absolute inset-0 -z-10" aria-hidden />
+          <Petals count={16} className="-z-10" />
+          <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-20 pt-12 sm:px-6 sm:pb-24 sm:pt-16 lg:grid-cols-[1.02fr_0.98fr] lg:gap-14 lg:pb-28 lg:pt-20">
+            <HeroStagger>
+              <HeroItem>
+                <p className="relative inline-flex items-center gap-1.5 overflow-hidden rounded-full bg-white/80 px-3 py-1.5 text-[11px] font-medium ring-1 ring-brand-100 sm:text-xs">
+                  <Sparkles className="h-3.5 w-3.5 text-brand-600" aria-hidden="true" />
+                  <GradientText className="font-semibold">Feito para floriculturas brasileiras</GradientText>
+                  <span className="badge-shine pointer-events-none absolute inset-0" aria-hidden />
                 </p>
+              </HeroItem>
 
-                <h1 className="mt-5 max-w-2xl text-[2.55rem] font-semibold leading-[1.06] tracking-[-0.045em] text-stone-900 sm:text-5xl lg:text-[3.7rem] xl:text-[4rem]">
-                  Menos flores no lixo. <TextAnimated />
-                </h1>
+              <h1 className="mt-5 max-w-2xl text-[2.55rem] font-semibold leading-[1.06] tracking-[-0.045em] text-stone-900 sm:text-5xl lg:text-[3.7rem] xl:text-[4rem]">
+                <BlurText text="Menos flores no lixo." delay={0.2} step={0.09} /> <TextAnimated />
+              </h1>
 
+              <HeroItem>
                 <p className="mt-5 max-w-xl text-base leading-relaxed text-stone-600 sm:text-lg">
                   O Florescer organiza pedidos, entregas e estoque com validade,
                   monta sua lista de compras e coloca seu catálogo numa vitrine
                   online que manda o pedido direto para o seu WhatsApp.
                 </p>
+              </HeroItem>
 
-                <div className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row">
+              <HeroItem className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row">
+                <Magnetic className="w-full sm:w-auto">
                   <CtaWhats className="w-full px-6 py-3.5 text-sm sm:w-auto sm:text-base">
                     Quero conhecer o Florescer
                   </CtaWhats>
-                  <a
-                    href="#funcionalidades"
-                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-stone-200/90 bg-white/80 px-6 py-3.5 text-sm font-medium text-stone-700 transition-colors hover:border-brand-200 hover:bg-white hover:text-brand-700 sm:w-auto sm:text-base"
-                  >
-                    Ver como funciona
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </a>
-                </div>
+                </Magnetic>
+                <a
+                  href="#funcionalidades"
+                  className="group inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-stone-200/90 bg-white/80 px-6 py-3.5 text-sm font-medium text-stone-700 transition-colors hover:border-brand-200 hover:bg-white hover:text-brand-700 sm:w-auto sm:text-base"
+                >
+                  Ver como funciona
+                  <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
+                </a>
+              </HeroItem>
 
+              <HeroItem>
                 <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2.5 text-xs text-stone-600 sm:mt-8 sm:text-sm">
-                  {["Sem instalar nada", "Funciona no celular", "Sem fidelidade"].map(
-                    (item) => (
-                      <li key={item} className="flex items-center gap-1.5">
-                        <Check className="h-4 w-4 text-brand-600" aria-hidden="true" />
-                        {item}
-                      </li>
-                    )
-                  )}
+                  {["Sem instalar nada", "Funciona no celular", "Sem fidelidade"].map((item) => (
+                    <li key={item} className="flex items-center gap-1.5">
+                      <span className="grid h-5 w-5 place-items-center rounded-full bg-brand-50">
+                        <Check className="h-3.5 w-3.5 text-brand-600" aria-hidden="true" />
+                      </span>
+                      {item}
+                    </li>
+                  ))}
                 </ul>
-              </div>
-            </MotionReveal>
+              </HeroItem>
+            </HeroStagger>
 
-            <MotionReveal className="min-w-0" delay={0.12} distance={12}>
-              <div className="relative">
-                <div className="pointer-events-none absolute -inset-5 -z-10 rounded-[2.5rem] bg-brand-100/30 blur-2xl sm:-inset-8" />
+            <div className="min-w-0">
+              <HeroVisual>
                 <HeroMock />
-              </div>
-            </MotionReveal>
+              </HeroVisual>
+            </div>
+          </div>
+
+          {/* Faixa com tudo o que o sistema faz, rolando devagar */}
+          <div className="border-y border-white/70 bg-white/40 py-4 backdrop-blur">
+            <Marquee duration={45}>
+              {MARQUEE.map(({ icon: Icon, label }) => (
+                <span key={label} className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-white/80 bg-white/70 px-4 py-2 text-sm font-medium text-stone-700 shadow-sm">
+                  <Icon className="h-4 w-4 text-brand-600" aria-hidden="true" />
+                  {label}
+                </span>
+              ))}
+            </Marquee>
           </div>
         </section>
 
@@ -367,17 +402,14 @@ export default function Home() {
             />
             <div className="mt-9 grid gap-3 sm:mt-12 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
               {PAINS.map(({ icon: Icon, title, text }, index) => (
-                <div
-                  key={title}
-                  data-aos="soft-up"
-                  data-aos-delay={index * 65}
-                  className="surface min-w-0 rounded-2xl border p-5 transition-[border-color,box-shadow] duration-300 hover:border-brand-200 hover:shadow-[0_18px_45px_-34px_rgba(190,24,93,0.45)]"
-                >
-                  <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-600">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <h3 className="mt-4 font-semibold text-stone-900">{title}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-stone-600">{text}</p>
+                <div key={title} data-aos="soft-up" data-aos-delay={index * 70} className="min-w-0">
+                  <SpotlightCard className="surface h-full rounded-2xl border p-5 transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-[0_22px_50px_-30px_rgba(190,24,93,0.45)]">
+                    <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-600 transition-transform duration-300 group-hover/spot:-rotate-6 group-hover/spot:scale-110">
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <h3 className="mt-4 font-semibold text-stone-900">{title}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-stone-600">{text}</p>
+                  </SpotlightCard>
                 </div>
               ))}
             </div>
@@ -432,8 +464,8 @@ export default function Home() {
                       </ul>
                     </div>
 
-                    <div data-aos="soft-up" data-aos-delay="100" className="relative min-w-0">
-                      {feature.mock}
+                    <div data-aos={reverse ? "soft-left" : "soft-right"} data-aos-delay="120" className="relative min-w-0">
+                      <TiltCard max={4}>{feature.mock}</TiltCard>
                     </div>
                   </div>
                 )
@@ -443,15 +475,12 @@ export default function Home() {
             {/* Recursos complementares */}
             <div className="mt-16 grid gap-3 sm:mt-24 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
               {EXTRA_FEATURES.map(({ icon: Icon, title, text }, index) => (
-                <div
-                  key={title}
-                  data-aos="soft-up"
-                  data-aos-delay={index * 60}
-                  className="min-w-0 rounded-2xl border border-white/80 bg-white/60 p-5 backdrop-blur transition-[border-color,box-shadow] duration-300 hover:border-brand-200 hover:shadow-[0_18px_45px_-34px_rgba(190,24,93,0.4)]"
-                >
-                  <Icon className="h-5 w-5 text-brand-600" aria-hidden="true" />
-                  <h4 className="mt-3 font-semibold text-stone-900">{title}</h4>
-                  <p className="mt-1 text-sm leading-relaxed text-stone-600">{text}</p>
+                <div key={title} data-aos="soft-up" data-aos-delay={index * 60} className="min-w-0">
+                  <SpotlightCard className="h-full rounded-2xl border border-white/80 bg-white/60 p-5 backdrop-blur transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-[0_18px_45px_-34px_rgba(190,24,93,0.4)]">
+                    <Icon className="h-5 w-5 text-brand-600 transition-transform duration-300 group-hover/spot:scale-110" aria-hidden="true" />
+                    <h4 className="mt-3 font-semibold text-stone-900">{title}</h4>
+                    <p className="mt-1 text-sm leading-relaxed text-stone-600">{text}</p>
+                  </SpotlightCard>
                 </div>
               ))}
             </div>
@@ -501,8 +530,8 @@ export default function Home() {
               </div>
             </div>
 
-            <div data-aos="soft-up" data-aos-delay="100" className="min-w-0">
-              <SelectionMock />
+            <div data-aos="soft-zoom" data-aos-delay="120" className="min-w-0">
+              <TiltCard max={4}><SelectionMock /></TiltCard>
             </div>
           </div>
         </section>
@@ -521,13 +550,13 @@ export default function Home() {
                 <li
                   key={title}
                   data-aos="soft-up"
-                  data-aos-delay={index * 80}
-                  className="surface relative min-w-0 rounded-3xl border p-5 sm:p-6"
+                  data-aos-delay={index * 120}
+                  className="surface group relative min-w-0 rounded-3xl border p-5 transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_22px_50px_-30px_rgba(190,24,93,0.45)] sm:p-6"
                 >
                   <span className="absolute right-5 top-4 text-5xl font-semibold text-brand-100">
                     {index + 1}
                   </span>
-                  <span className="grid h-11 w-11 place-items-center rounded-xl bg-[image:var(--rose-gradient)] text-white">
+                  <span className="grid h-11 w-11 place-items-center rounded-xl bg-[image:var(--rose-gradient)] text-white shadow-[0_10px_24px_-10px_rgb(219_39_119/0.6)] transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <h3 className="mt-4 text-lg font-semibold text-stone-900">{title}</h3>
@@ -560,12 +589,13 @@ export default function Home() {
                   key={plan.key}
                   data-aos="soft-up"
                   data-aos-delay={index * 75}
-                  className={`relative flex min-w-0 flex-col rounded-3xl border p-5 sm:p-7 ${
+                  className={`relative flex min-w-0 flex-col rounded-3xl border p-5 transition-[transform,box-shadow] duration-300 hover:-translate-y-1 sm:p-7 ${
                     plan.highlight
                       ? "border-brand-200 bg-white shadow-[0_24px_65px_-38px_rgba(190,24,93,0.5)] ring-1 ring-brand-300 lg:-mt-3 lg:mb-3"
                       : "surface"
                   }`}
                 >
+                  {plan.highlight && <BorderBeam duration={8} radius={24} />}
                   {plan.highlight && (
                     <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[image:var(--rose-gradient)] px-3 py-1 text-xs font-semibold text-white shadow-sm">
                       Mais escolhido
@@ -675,7 +705,8 @@ export default function Home() {
               strokeWidth={1}
             />
 
-            <HandHeart className="mx-auto h-9 w-9 opacity-90 sm:h-10 sm:w-10" aria-hidden="true" />
+            <Petals count={10} />
+            <HandHeart className="relative mx-auto h-9 w-9 opacity-90 sm:h-10 sm:w-10" aria-hidden="true" />
             <h2 className="mx-auto mt-4 max-w-2xl text-2xl font-semibold leading-tight tracking-tight sm:text-4xl">
               Vamos fazer sua floricultura florescer?
             </h2>

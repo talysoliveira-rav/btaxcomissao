@@ -1,10 +1,11 @@
 "use server";
+import { run, type ActionResult } from "@/lib/action";
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { getOrgContext } from "@/lib/org";
-import { decimal, reqStr, str } from "@/lib/form";
+import { FieldError, decimal, str, uuid } from "@/lib/form";
 
 const ALPHABET = "abcdefghijkmnpqrstuvwxyz23456789"; // sem 0/o/1/l para não confundir
 
@@ -73,35 +74,43 @@ export async function createSelection(_: SelectionState, fd: FormData): Promise<
   return { code };
 }
 
-export async function deleteSelection(fd: FormData) {
-  const supabase = await createClient();
-  await supabase.from("selections").delete().eq("id", reqStr(fd, "id"));
-  revalidatePath("/app/catalogo/selecoes");
+export async function deleteSelection(fd: FormData): Promise<ActionResult> {
+  return run(async () => {
+    const supabase = await createClient();
+    await supabase.from("selections").delete().eq("id", uuid(fd, "id"));
+    revalidatePath("/app/catalogo/selecoes");
+  });
 }
 
-export async function extendSelection(fd: FormData) {
-  const supabase = await createClient();
-  const until = new Date(Date.now() + 14 * 86_400_000).toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
-  await supabase.from("selections").update({ expires_at: until }).eq("id", reqStr(fd, "id"));
-  revalidatePath("/app/catalogo/selecoes");
+export async function extendSelection(fd: FormData): Promise<ActionResult> {
+  return run(async () => {
+    const supabase = await createClient();
+    const until = new Date(Date.now() + 14 * 86_400_000).toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
+    await supabase.from("selections").update({ expires_at: until }).eq("id", uuid(fd, "id"));
+    revalidatePath("/app/catalogo/selecoes");
+  });
 }
 
-export async function setOffer(fd: FormData) {
-  const { org } = await getOrgContext();
-  const id = reqStr(fd, "product_id");
-  const price = decimal(fd, "offer_price", -1);
-  const until = str(fd, "offer_until");
-  if (price < 0 || !until || !/^\d{4}-\d{2}-\d{2}$/.test(until)) throw new Error("Informe o preço e a validade da oferta.");
-  const supabase = await createClient();
-  await supabase.from("products").update({ offer_price: price, offer_until: until }).eq("id", id).eq("org_id", org.id);
-  revalidatePath("/app/catalogo", "layout");
-  revalidatePath(`/loja/${org.slug}`, "layout");
+export async function setOffer(fd: FormData): Promise<ActionResult> {
+  return run(async () => {
+    const { org } = await getOrgContext();
+    const id = uuid(fd, "product_id");
+    const price = decimal(fd, "offer_price", -1);
+    const until = str(fd, "offer_until");
+    if (price < 0 || !until || !/^\d{4}-\d{2}-\d{2}$/.test(until)) throw new FieldError("Informe o preço e a validade da oferta.");
+    const supabase = await createClient();
+    await supabase.from("products").update({ offer_price: price, offer_until: until }).eq("id", id).eq("org_id", org.id);
+    revalidatePath("/app/catalogo", "layout");
+    revalidatePath(`/loja/${org.slug}`, "layout");
+  });
 }
 
-export async function clearOffer(fd: FormData) {
-  const { org } = await getOrgContext();
-  const supabase = await createClient();
-  await supabase.from("products").update({ offer_price: null, offer_until: null }).eq("id", reqStr(fd, "product_id")).eq("org_id", org.id);
-  revalidatePath("/app/catalogo", "layout");
-  revalidatePath(`/loja/${org.slug}`, "layout");
+export async function clearOffer(fd: FormData): Promise<ActionResult> {
+  return run(async () => {
+    const { org } = await getOrgContext();
+    const supabase = await createClient();
+    await supabase.from("products").update({ offer_price: null, offer_until: null }).eq("id", uuid(fd, "product_id")).eq("org_id", org.id);
+    revalidatePath("/app/catalogo", "layout");
+    revalidatePath(`/loja/${org.slug}`, "layout");
+  });
 }

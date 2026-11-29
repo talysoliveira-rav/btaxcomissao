@@ -13,11 +13,40 @@
   transform: translate3d(0, 0, 0);
 }
 
+/* Variações: lateral (para as telas de exemplo) e zoom com desfoque */
+[data-aos="soft-left"],
+[data-aos="soft-right"],
+[data-aos="soft-zoom"] {
+  opacity: 0;
+  filter: blur(8px);
+  transition-property: opacity, transform, filter;
+  transition-duration: 900ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform, filter;
+}
+[data-aos="soft-left"] { transform: translate3d(-36px, 12px, 0) rotate(-1deg); }
+[data-aos="soft-right"] { transform: translate3d(36px, 12px, 0) rotate(1deg); }
+[data-aos="soft-zoom"] { transform: scale(0.94) translate3d(0, 16px, 0); }
+[data-aos="soft-left"].aos-animate,
+[data-aos="soft-right"].aos-animate,
+[data-aos="soft-zoom"].aos-animate {
+  opacity: 1;
+  filter: blur(0);
+  transform: none;
+}
+[data-aos="soft-up"] { filter: blur(6px); transition-property: opacity, transform, filter; }
+[data-aos="soft-up"].aos-animate { filter: blur(0); }
+
 @media (prefers-reduced-motion: reduce) {
+  [data-aos="soft-left"], [data-aos="soft-right"], [data-aos="soft-zoom"],
+  [data-aos="soft-left"].aos-animate, [data-aos="soft-right"].aos-animate, [data-aos="soft-zoom"].aos-animate {
+    opacity: 1; transform: none; filter: none; transition: none;
+  }
   [data-aos="soft-up"],
   [data-aos="soft-up"].aos-animate {
     opacity: 1;
     transform: none;
+    filter: none;
     transition: none;
     will-change: auto;
   }

@@ -7,6 +7,7 @@ import { PrintButton } from "@/components/print-button";
 import { dateBR, formatAddress, money, PERIOD_LABEL, STATUS_COLOR, STATUS_LABEL, todayISO, weekdayBR } from "@/lib/format";
 import type { DeliveryPeriod, Driver, Order } from "@/lib/types";
 import { assignDriver, setOrderStatus } from "../pedidos/actions";
+import { Form } from "@/components/form";
 
 export const metadata = { title: "Entregas" };
 
@@ -72,25 +73,25 @@ export default async function DeliveriesPage({ searchParams }: { searchParams: P
         {o.delivery_time && <Badge>{o.delivery_time.slice(0, 5)}</Badge>}
         <Badge className={STATUS_COLOR[o.status]}>{STATUS_LABEL[o.status]}</Badge>
         {o.fulfillment === "entrega" && (
-          <form action={assignDriver} className="no-print flex gap-1">
+          <Form action={assignDriver} success="Entregador definido" className="no-print flex gap-1">
             <input type="hidden" name="id" value={o.id} />
             <Select name="driver_id" defaultValue={o.driver_id ?? ""} className="w-36 py-1">
               <option value="">Entregador…</option>
               {drivers.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
             </Select>
             <Button variant="secondary" className="px-2 py-1">OK</Button>
-          </form>
+          </Form>
         )}
         <span className="hidden text-sm print:inline">{o.drivers?.name}</span>
         {o.status !== "entregue" && (
-          <form action={setOrderStatus} className="no-print">
+          <Form action={setOrderStatus} success="Status do pedido atualizado" className="no-print">
             <input type="hidden" name="id" value={o.id} />
             {o.fulfillment === "entrega" && o.status !== "em_rota" ? (
               <><input type="hidden" name="status" value="em_rota" /><Button variant="secondary" className="px-2 py-1">Saiu p/ entrega</Button></>
             ) : (
               <><input type="hidden" name="status" value="entregue" /><Button variant="leaf" className="px-2 py-1">{o.fulfillment === "retirada" ? "Retirado" : "Entregue"}</Button></>
             )}
-          </form>
+          </Form>
         )}
       </div>
     </li>

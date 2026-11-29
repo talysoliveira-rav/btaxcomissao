@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Logo } from "@/components/logo";
 import { OnboardingForm } from "./form";
+import { AuthCard } from "@/app/(auth)/auth-card";
 
 export const metadata = { title: "Sua floricultura" };
 
@@ -14,13 +15,14 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
   if ((count ?? 0) > 0 && !nova) redirect("/app");
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-brand-50 to-stone-50 px-4">
+    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-4">
+      <div className="pointer-events-none absolute left-1/2 top-1/3 -z-10 h-[28rem] w-[28rem] -translate-x-1/2 rounded-full bg-brand-200/30 blur-3xl" />
       <Logo className="mb-8 text-xl" />
-      <div className="w-full max-w-md rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
+      <AuthCard>
         <h1 className="text-xl font-semibold">Vamos configurar sua floricultura</h1>
         <p className="mb-5 mt-1 text-sm text-stone-500">Leva menos de um minuto. Você pode mudar tudo depois em Configurações.</p>
         <OnboardingForm />
-      </div>
+      </AuthCard>
     </div>
   );
 }

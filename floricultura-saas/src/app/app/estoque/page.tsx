@@ -10,6 +10,7 @@ import { createSupply, discardBatch } from "./actions";
 import { StockTabs } from "./tabs";
 import { perishAlertCount } from "@/lib/perishability-server";
 import { SupplyFields } from "./supply-fields";
+import { Form } from "@/components/form";
 
 export const metadata = { title: "Estoque" };
 
@@ -53,10 +54,10 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
                   <Badge className={b.expires_at < today ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-800"}>
                     {b.expires_at < today ? "venceu" : "vence"} {dateBR(b.expires_at)}
                   </Badge>
-                  <form action={discardBatch}>
+                  <Form action={discardBatch} success="Lote descartado">
                     <input type="hidden" name="batch_id" value={b.id} />
                     <button className="text-xs text-red-600 hover:underline">descartar como perda</button>
-                  </form>
+                  </Form>
                 </span>
               </li>
             ))}
@@ -107,11 +108,11 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
         </Card>
 
         <Card icon={PackagePlus} title="Novo insumo">
-          <form action={createSupply} className="space-y-3">
+          <Form action={createSupply} className="space-y-3">
             <SupplyFields categories={cats ?? []} />
-            <Field label="Quantidade inicial (opcional)"><Input name="initial_quantity" inputMode="decimal" /></Field>
+            <Field label="Quantidade inicial (opcional)"><Input name="initial_quantity" mask="decimal" /></Field>
             <SubmitButton className="w-full">Cadastrar insumo</SubmitButton>
-          </form>
+          </Form>
         </Card>
       </div>
     </>

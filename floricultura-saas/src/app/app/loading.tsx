@@ -6,7 +6,7 @@ export default function Loading() {
         <div className="skeleton h-7 w-56 rounded-lg" />
         <div className="skeleton h-4 w-80 max-w-full rounded-md" />
       </div>
-      <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+      <div className="stagger-children grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
           <div key={i} className="surface rounded-2xl border p-4">
             <div className="skeleton h-3 w-24 rounded" />

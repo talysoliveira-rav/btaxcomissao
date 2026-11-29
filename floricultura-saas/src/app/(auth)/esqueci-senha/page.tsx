@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Alert } from "@/components/ui";
+import { AuthAlert } from "../auth-ui";
 import { ForgotForm } from "../password-forms";
 
 export const metadata = { title: "Esqueci minha senha" };
@@ -12,7 +12,7 @@ export default async function ForgotPage({ searchParams }: { searchParams: Promi
       <p className="mb-5 text-sm text-stone-500">Informe seu e-mail e enviaremos um link para criar uma nova senha.</p>
       {erro === "link" && (
         <div className="mb-4">
-          <Alert>O link expirou ou já foi usado. Peça um novo abaixo. Dica: abra o link no mesmo navegador em que fez o pedido.</Alert>
+          <AuthAlert kind="info">O link expirou ou já foi usado. Peça um novo abaixo e abra o mais recente.</AuthAlert>
         </div>
       )}
       <ForgotForm />

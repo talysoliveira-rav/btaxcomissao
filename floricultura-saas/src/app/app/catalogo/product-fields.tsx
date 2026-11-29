@@ -5,8 +5,8 @@ import type { Product } from "@/lib/types";
 export function ProductFields({ p }: { p?: Product }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2">
-      <Field label="Nome" className="sm:col-span-2"><Input name="name" required defaultValue={p?.name} placeholder="Buquê 12 rosas vermelhas" /></Field>
-      <Field label="Preço de venda (R$)"><Input name="price" inputMode="decimal" required defaultValue={p?.price} /></Field>
+      <Field label="Nome" className="sm:col-span-2"><Input name="name" required maxLength={120} defaultValue={p?.name} placeholder="Buquê 12 rosas vermelhas" /></Field>
+      <Field label="Preço de venda (R$)"><Input name="price" mask="money" required defaultValue={p?.price} /></Field>
       <Field label="Como mostrar o preço na vitrine" hint="“A partir de” é bom para arranjos que variam de tamanho.">
         <Select name="price_mode" defaultValue={p?.price_mode ?? "exato"}>
           {Object.entries(PRICE_MODE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}

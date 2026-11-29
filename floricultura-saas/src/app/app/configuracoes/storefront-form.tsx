@@ -125,8 +125,8 @@ export function StorefrontForm({ org, baseUrl, disabled }: { org: Organization; 
           <Textarea name="store_description" value={about} onChange={(e) => setAbout(e.target.value)} rows={4} placeholder="Conte em poucas linhas o que torna sua floricultura especial." />
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="WhatsApp de atendimento" hint="Para onde vão os pedidos da vitrine."><Input name="whatsapp" defaultValue={org.whatsapp ?? org.phone ?? ""} placeholder="(11) 99999-9999" required /></Field>
-          <Field label="Instagram"><Input name="instagram" defaultValue={org.instagram ?? ""} placeholder="@suafloricultura" /></Field>
+          <Field label="WhatsApp de atendimento" hint="Para onde vão os pedidos da vitrine."><Input name="whatsapp" mask="phone" defaultValue={org.whatsapp ?? org.phone ?? ""} required /></Field>
+          <Field label="Instagram"><Input name="instagram" mask="instagram" defaultValue={org.instagram ?? ""} /></Field>
         </div>
         <div>
           <SectionTitle title="Horário de funcionamento" hint="Escolha um atalho e ajuste os dias e horários." />

@@ -10,6 +10,7 @@ import { offerActive, offerCandidates } from "@/lib/offers-server";
 import { storePath } from "@/lib/site";
 import { CatalogTabs } from "../tabs";
 import { clearOffer, setOffer } from "../vitrine-actions";
+import { Form } from "@/components/form";
 
 export const metadata = { title: "Ofertas do dia" };
 
@@ -77,12 +78,12 @@ export default async function OffersPage() {
                         </p>
                       </div>
                     </div>
-                    <form action={setOffer} className="flex flex-wrap items-center gap-2">
+                    <Form action={setOffer} success="Oferta ativada" className="flex flex-wrap items-center gap-2">
                       <input type="hidden" name="product_id" value={p.id} />
-                      <Input name="offer_price" inputMode="decimal" defaultValue={suggested(Number(p.price))} className="w-24" aria-label="Preço da oferta" title="Preço da oferta (sugestão: 15% off)" />
+                      <Input name="offer_price" mask="money" defaultValue={suggested(Number(p.price))} className="w-24" aria-label="Preço da oferta" title="Preço da oferta (sugestão: 15% off)" />
                       <UntilSelect defaultValue={soonest < today ? today : soonest} />
                       <Button><Sparkles className="h-4 w-4" aria-hidden /> Ativar</Button>
-                    </form>
+                    </Form>
                   </li>
                 ))}
               </ul>
@@ -106,10 +107,10 @@ export default async function OffersPage() {
                       </p>
                       <p className="text-xs text-stone-500">{p.offer_until === today ? "Termina hoje" : `Até ${dateBR(p.offer_until)}`}</p>
                     </div>
-                    <form action={clearOffer}>
+                    <Form action={clearOffer} success="Oferta encerrada">
                       <input type="hidden" name="product_id" value={p.id} />
                       <Button variant="ghost" className="text-xs">Encerrar</Button>
-                    </form>
+                    </Form>
                   </li>
                 ))}
               </ul>
@@ -118,17 +119,17 @@ export default async function OffersPage() {
         </div>
 
         <Card icon={Sparkles} title="Oferta para outro produto">
-          <form action={setOffer} className="space-y-3">
+          <Form action={setOffer} success="Oferta ativada" className="space-y-3">
             <Field label="Produto">
               <Select name="product_id" required defaultValue="">
                 <option value="" disabled>Escolha…</option>
                 {products.map((p) => <option key={p.id} value={p.id}>{p.name} — {money(p.price)}</option>)}
               </Select>
             </Field>
-            <Field label="Preço da oferta (R$)"><Input name="offer_price" inputMode="decimal" required placeholder="129,90" /></Field>
+            <Field label="Preço da oferta (R$)"><Input name="offer_price" mask="money" required placeholder="129,90" /></Field>
             <Field label="Validade"><UntilSelect defaultValue={today} /></Field>
             <Button className="w-full"><Sparkles className="h-4 w-4" aria-hidden /> Ativar oferta</Button>
-          </form>
+          </Form>
           <p className="mt-3 text-xs text-stone-500">A oferta sai da vitrine sozinha no fim do último dia.</p>
         </Card>
       </div>

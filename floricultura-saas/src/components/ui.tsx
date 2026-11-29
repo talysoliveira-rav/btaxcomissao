@@ -1,6 +1,9 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
+import type { MaskKind } from "@/lib/validation";
+import { MaskedInput } from "./masked-input";
+import { NumberTicker } from "./magic/number-ticker";
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
@@ -11,9 +14,12 @@ const variants = {
   danger: "bg-white text-red-700 border border-red-200 hover:bg-red-50",
   leaf: "bg-leaf-600 text-[#fff] hover:bg-leaf-700",
 };
-type Variant = keyof typeof variants;
+export type Variant = keyof typeof variants;
 const btnBase =
   "inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition duration-200 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none";
+
+/** Classes do botão, para componentes que precisam do mesmo visual (ex.: botão animado). */
+export const buttonClass = (variant: Variant = "primary", className?: string) => cx(btnBase, variants[variant], className);
 
 export function Button({ variant = "primary", className, ...p }: ComponentProps<"button"> & { variant?: Variant }) {
   return <button className={cx(btnBase, variants[variant], className)} {...p} />;
@@ -28,9 +34,11 @@ export function ButtonLink({
 }
 
 const field =
-  "w-full rounded-lg border border-stone-200 bg-white/90 px-3 py-2 text-sm shadow-sm outline-none transition duration-200 focus:border-brand-300 focus:bg-white focus:ring-4 focus:ring-brand-100";
+  "w-full rounded-lg border border-stone-200 bg-white/90 px-3 py-2 text-sm shadow-sm outline-none transition duration-200 placeholder:text-stone-400 hover:border-stone-300 focus:border-brand-300 focus:bg-white focus:ring-4 focus:ring-brand-100 aria-[invalid=true]:border-red-300 aria-[invalid=true]:ring-4 aria-[invalid=true]:ring-red-100 [&:user-invalid]:border-red-300 disabled:cursor-not-allowed disabled:opacity-60";
 
-export function Input({ className, ...p }: ComponentProps<"input">) {
+/** Campo de texto. Com `mask` ("phone", "document", "cep", "money", "instagram") formata e valida enquanto digita. */
+export function Input({ className, mask, ...p }: ComponentProps<"input"> & { mask?: MaskKind }) {
+  if (mask) return <MaskedInput mask={mask} className={cx(field, className)} {...p} />;
   return <input className={cx(field, className)} {...p} />;
 }
 export function Select({ className, ...p }: ComponentProps<"select">) {
@@ -133,21 +141,26 @@ export function Stat({
   href,
   icon: Icon,
   tone = "default",
+  format,
 }: {
   label: string;
+  /** Número → anima contando até o valor. Texto/elemento → mostra como está. */
   value: ReactNode;
+  format?: "int" | "money" | "decimal";
   hint?: ReactNode;
   href?: string;
   icon?: LucideIcon;
   tone?: "default" | "warn";
 }) {
   const body = (
-    <div className={cx("surface h-full rounded-2xl border p-4 transition duration-300", tone === "warn" && "!border-amber-200", href && "hover:-translate-y-0.5 hover:!border-brand-200")}>
+    <div className={cx("surface h-full rounded-2xl border p-4 transition duration-300", tone === "warn" && "!border-amber-200", href && "hover:-translate-y-0.5 hover:!border-brand-200 hover:shadow-[0_18px_40px_-24px_rgb(190_24_93/0.35)] active:translate-y-0 active:scale-[0.99]")}>
       <div className="flex items-start justify-between gap-2">
         <p className="text-[11px] font-medium uppercase tracking-wide text-stone-500 md:text-xs">{label}</p>
         {Icon && <Icon className={cx("h-4 w-4", tone === "warn" ? "text-amber-600" : "text-stone-400")} aria-hidden />}
       </div>
-      <p className="mt-1 truncate text-xl font-semibold tracking-tight text-stone-900 md:text-2xl">{value}</p>
+      <p className="mt-1 truncate text-xl font-semibold tracking-tight text-stone-900 md:text-2xl">
+        {typeof value === "number" ? <NumberTicker value={value} format={format ?? "int"} /> : value}
+      </p>
       {hint && <p className="mt-1 text-xs text-stone-500">{hint}</p>}
     </div>
   );
@@ -157,7 +170,7 @@ export function Stat({
 export function Table({ children }: { children: ReactNode }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-left text-sm [&_td]:px-3 [&_td]:py-2.5 [&_th]:px-3 [&_th]:py-2 [&_th]:text-xs [&_th]:font-medium [&_th]:uppercase [&_th]:tracking-wide [&_th]:text-stone-500 [&_tbody_tr]:border-t [&_tbody_tr]:border-stone-200/50 [&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-white/70">
+      <table className="stagger-rows w-full text-left text-sm [&_td]:px-3 [&_td]:py-2.5 [&_th]:px-3 [&_th]:py-2 [&_th]:text-xs [&_th]:font-medium [&_th]:uppercase [&_th]:tracking-wide [&_th]:text-stone-500 [&_tbody_tr]:border-t [&_tbody_tr]:border-stone-200/50 [&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-white/70">
         {children}
       </table>
     </div>

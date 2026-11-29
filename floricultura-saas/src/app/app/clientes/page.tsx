@@ -7,6 +7,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { dateBR, whatsappLink } from "@/lib/format";
 import type { Customer } from "@/lib/types";
 import { createCustomer } from "./actions";
+import { Form } from "@/components/form";
 
 export const metadata = { title: "Clientes" };
 
@@ -59,14 +60,14 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
           )}
         </Card>
         <Card icon={UserPlus} title="Novo cliente">
-          <form action={createCustomer} className="space-y-3">
-            <Field label="Nome"><Input name="name" required /></Field>
-            <Field label="Telefone / WhatsApp"><Input name="phone" /></Field>
-            <Field label="E-mail"><Input name="email" type="email" /></Field>
-            <Field label="CPF/CNPJ"><Input name="document" /></Field>
+          <Form action={createCustomer} className="space-y-3">
+            <Field label="Nome"><Input name="name" required maxLength={120} /></Field>
+            <Field label="Telefone / WhatsApp"><Input name="phone" mask="phone" /></Field>
+            <Field label="E-mail"><Input name="email" type="email" maxLength={254} autoComplete="email" /></Field>
+            <Field label="CPF/CNPJ"><Input name="document" mask="document" /></Field>
             <Field label="Observações"><Textarea name="notes" placeholder="Preferências, alergias, flores favoritas…" /></Field>
             <SubmitButton className="w-full">Cadastrar</SubmitButton>
-          </form>
+          </Form>
         </Card>
       </div>
     </>

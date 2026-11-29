@@ -10,6 +10,7 @@ import { dateBR, dateTimeBR, money, MOVEMENT_LABEL, num, todayISO } from "@/lib/
 import type { StockMovementType, Supply } from "@/lib/types";
 import { adjustSupply, deleteSupply, discardBatch, receiveSupply, updateSupply } from "../actions";
 import { SupplyFields } from "../supply-fields";
+import { Form } from "@/components/form";
 
 export const metadata = { title: "Insumo" };
 
@@ -43,20 +44,20 @@ export default async function SupplyPage({ params }: { params: Promise<{ id: str
         <div className="space-y-6 lg:col-span-2">
           <div className="grid gap-6 md:grid-cols-2">
             <Card icon={PackagePlus} title="Entrada (compra)">
-              <form action={receiveSupply} className="space-y-3">
+              <Form action={receiveSupply} success="Entrada registrada" resetOnSuccess className="space-y-3">
                 <input type="hidden" name="supply_id" value={s.id} />
                 <div className="grid grid-cols-2 gap-3">
-                  <Field label={`Quantidade (${s.unit})`}><Input name="quantity" inputMode="decimal" required /></Field>
-                  <Field label="Custo unit. (R$)"><Input name="unit_cost" inputMode="decimal" defaultValue={s.cost} /></Field>
+                  <Field label={`Quantidade (${s.unit})`}><Input name="quantity" mask="decimal" required /></Field>
+                  <Field label="Custo unit. (R$)"><Input name="unit_cost" mask="money" defaultValue={s.cost} /></Field>
                   <Field label="Fornecedor"><Input name="supplier" placeholder="CEASA, Holambra…" /></Field>
                   <Field label="Validade"><Input name="expires_at" type="date" /></Field>
                 </div>
                 {s.shelf_life_days && <p className="text-xs text-stone-500">Sem validade informada, usamos {s.shelf_life_days} dias a partir de hoje.</p>}
                 <SubmitButton variant="leaf" className="w-full">Registrar entrada</SubmitButton>
-              </form>
+              </Form>
             </Card>
             <Card icon={PackageMinus} title="Perda, saída ou inventário">
-              <form action={adjustSupply} className="space-y-3">
+              <Form action={adjustSupply} success="Estoque ajustado" resetOnSuccess className="space-y-3">
                 <input type="hidden" name="supply_id" value={s.id} />
                 <div className="grid grid-cols-2 gap-3">
                   <Field label="Tipo">
@@ -66,11 +67,11 @@ export default async function SupplyPage({ params }: { params: Promise<{ id: str
                       <option value="ajuste">Inventário (contagem real)</option>
                     </Select>
                   </Field>
-                  <Field label="Quantidade" hint="No inventário, informe o total contado."><Input name="quantity" inputMode="decimal" required /></Field>
+                  <Field label="Quantidade" hint="No inventário, informe o total contado."><Input name="quantity" mask="decimal" required /></Field>
                 </div>
                 <Field label="Motivo"><Input name="reason" /></Field>
                 <SubmitButton variant="secondary" className="w-full">Registrar</SubmitButton>
-              </form>
+              </Form>
             </Card>
           </div>
 
@@ -88,10 +89,10 @@ export default async function SupplyPage({ params }: { params: Promise<{ id: str
                       <td className="text-right">{num(b.remaining)} / {num(b.quantity)}</td>
                       <td>{b.expires_at ? <Badge className={b.expires_at < today ? "bg-red-100 text-red-700" : b.expires_at <= todayISO(2) ? "bg-amber-100 text-amber-800" : ""}>{dateBR(b.expires_at)}</Badge> : "—"}</td>
                       <td className="text-right">
-                        <form action={discardBatch}>
+                        <Form action={discardBatch} success="Lote descartado">
                           <input type="hidden" name="batch_id" value={b.id} />
                           <button className="text-xs text-red-600 hover:underline">descartar</button>
-                        </form>
+                        </Form>
                       </td>
                     </tr>
                   ))}
@@ -130,16 +131,16 @@ export default async function SupplyPage({ params }: { params: Promise<{ id: str
             )}
           </Card>
           <Card title="Dados do insumo">
-            <form action={updateSupply} className="space-y-3">
+            <Form action={updateSupply} success="Insumo atualizado" className="space-y-3">
               <input type="hidden" name="id" value={s.id} />
               <SupplyFields s={s} categories={cats ?? []} />
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="active" defaultChecked={s.active} /> Ativo</label>
               <SubmitButton>Salvar</SubmitButton>
-            </form>
-            <form action={deleteSupply} className="mt-3 border-t border-stone-100 pt-3">
+            </Form>
+            <Form action={deleteSupply} className="mt-3 border-t border-stone-100 pt-3">
               <input type="hidden" name="id" value={s.id} />
               <ConfirmButton variant="danger" message="Excluir este insumo e seu histórico?">Excluir</ConfirmButton>
-            </form>
+            </Form>
           </Card>
         </div>
       </div>

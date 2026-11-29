@@ -13,6 +13,7 @@ import { money } from "@/lib/format";
 import type { Product } from "@/lib/types";
 import { createProduct } from "./actions";
 import { ProductFields } from "./product-fields";
+import { Form } from "@/components/form";
 
 export const metadata = { title: "Catálogo" };
 
@@ -101,10 +102,10 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
           )}
         </Card>
         <Card icon={Plus} title="Novo produto">
-          <form action={createProduct} className="space-y-3">
+          <Form action={createProduct} className="space-y-3">
             <ProductFields />
             <SubmitButton className="w-full">Cadastrar e montar ficha técnica</SubmitButton>
-          </form>
+          </Form>
         </Card>
       </div>
     </>

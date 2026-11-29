@@ -37,6 +37,10 @@
   --glass-strong-bg: rgb(255 255 255 / 0.82);
   --skeleton-bg: rgb(231 229 228 / 0.6);
   --skeleton-shine: rgb(255 255 255 / 0.7);
+  /* cores dos gráficos (validadas para daltonismo neste fundo) */
+  --chart-1: #db2777;
+  --chart-2: #2563eb;
+  --surface-solid: #ffffff;
   color-scheme: light;
 }
 
@@ -54,6 +58,9 @@
   --glass-strong-bg: rgb(30 24 35 / 0.88);
   --skeleton-bg: rgb(255 255 255 / 0.06);
   --skeleton-shine: rgb(255 255 255 / 0.08);
+  --chart-1: #e0408a;
+  --chart-2: #4b8ef0;
+  --surface-solid: #221b27;
 
   /* "branco" vira a superfície escura; os tons de cinza se invertem */
   --color-white: #221b27;
@@ -205,8 +212,8 @@ body {
 
 /* Entrada suave de cada página */
 @keyframes page-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: none; }
+  from { opacity: 0; transform: translateY(10px); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
 }
 @keyframes nav-flower-in {
   from { opacity: 0; transform: translateY(-50%) rotate(-40deg) scale(0.7); }
@@ -214,7 +221,7 @@ body {
 @keyframes shimmer {
   100% { transform: translateX(100%); }
 }
-.animate-page { animation: page-in 0.38s var(--ease-out) both; }
+.animate-page { animation: page-in 0.5s var(--ease-out) both; }
 .skeleton {
   position: relative;
   overflow: hidden;
@@ -243,3 +250,76 @@ body {
   .print-break { break-after: page; }
   .surface, .glass, .glass-strong { backdrop-filter: none; background: white; box-shadow: none; }
 }
+
+/* ---------- Microinterações ---------- */
+@keyframes toast-bar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.toast-bar { animation-name: toast-bar; animation-timing-function: linear; animation-fill-mode: forwards; }
+
+@keyframes auth-float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-14px) rotate(4deg); }
+}
+.auth-float { animation: auth-float 9s ease-in-out infinite; }
+.auth-float-slow { animation: auth-float 13s ease-in-out infinite reverse; }
+
+/* ---------- Componentes animados (Magic UI / React Bits, adaptados) ---------- */
+.border-beam-rect { animation: beam-run 9s linear infinite; }
+@keyframes beam-run { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+
+.animated-gradient-text {
+  background-image: linear-gradient(90deg, #db2777, #f472b6, #a21caf, #f472b6, #db2777);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradient-slide 6s ease-in-out infinite;
+}
+@keyframes gradient-slide { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+
+.marquee-track { animation: marquee var(--marquee-duration, 40s) linear infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(-100%); } }
+
+/* Brilho que atravessa o botão principal no hover (Shimmer/Shine button) */
+.btn-primary { position: relative; overflow: hidden; isolation: isolate; }
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform: translateX(-120%) skewX(-18deg);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.35), transparent);
+  transition: transform 0.7s var(--ease-out);
+}
+.btn-primary:hover::after { transform: translateX(120%) skewX(-18deg); }
+
+/* Linhas de tabela e cards entram em cascata (sem JS) */
+@keyframes rise-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.stagger-rows > tbody > tr, .stagger-children > * { animation: rise-in 0.45s var(--ease-out) both; }
+.stagger-rows > tbody > tr:nth-child(1), .stagger-children > *:nth-child(1) { animation-delay: 0.02s; }
+.stagger-rows > tbody > tr:nth-child(2), .stagger-children > *:nth-child(2) { animation-delay: 0.05s; }
+.stagger-rows > tbody > tr:nth-child(3), .stagger-children > *:nth-child(3) { animation-delay: 0.08s; }
+.stagger-rows > tbody > tr:nth-child(4), .stagger-children > *:nth-child(4) { animation-delay: 0.11s; }
+.stagger-rows > tbody > tr:nth-child(5), .stagger-children > *:nth-child(5) { animation-delay: 0.14s; }
+.stagger-rows > tbody > tr:nth-child(6), .stagger-children > *:nth-child(6) { animation-delay: 0.17s; }
+.stagger-rows > tbody > tr:nth-child(7), .stagger-children > *:nth-child(7) { animation-delay: 0.2s; }
+.stagger-rows > tbody > tr:nth-child(n+8), .stagger-children > *:nth-child(n+8) { animation-delay: 0.23s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .border-beam-rect, .animated-gradient-text, .marquee-track, .auth-float, .auth-float-slow { animation: none !important; }
+}
+
+/* Landing: grade pontilhada que some nas bordas e brilho no selo do hero */
+.hero-grid {
+  background-image: radial-gradient(rgb(190 24 93 / 0.12) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 30%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 30%, transparent 75%);
+}
+.badge-shine {
+  background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.9) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: badge-shine 4.5s var(--ease-out) 1.2s infinite;
+}
+@keyframes badge-shine { 0% { transform: translateX(-120%); } 35%, 100% { transform: translateX(120%); } }
+@media (prefers-reduced-motion: reduce) { .badge-shine { animation: none; display: none; } }

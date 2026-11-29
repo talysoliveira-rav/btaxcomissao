@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import {
   Boxes, CalendarHeart, ChartColumn, ClipboardList, Columns3, Flower2, House, Menu, Moon, PanelLeftClose, PanelLeftOpen,
   Settings, Sun, Truck, Users, X, type LucideIcon,
@@ -60,6 +61,8 @@ function NavFlower({ href }: { href: string }) {
 
 function NavList({ collapsed = false, onNavigate, badges = {} }: { collapsed?: boolean; onNavigate?: () => void; badges?: Badges }) {
   const isActive = useActive();
+  const pillId = useId();
+  const reduce = useReducedMotion();
   return (
     <nav aria-label="Principal" className="space-y-4">
       {GROUPS.map((g, gi) => (
@@ -82,17 +85,26 @@ function NavList({ collapsed = false, onNavigate, badges = {} }: { collapsed?: b
                     title={collapsed ? (badge ? `${label} · ${badge} alerta(s)` : label) : undefined}
                     aria-label={collapsed ? label : undefined}
                     aria-current={active ? "page" : undefined}
-                    className={`group relative flex items-center rounded-xl text-sm font-medium transition-all duration-300 ${
+                    className={`group relative isolate flex items-center rounded-xl text-sm font-medium transition-colors duration-300 ${
                       collapsed ? "mx-auto h-10 w-10 justify-center" : "gap-2.5 px-3 py-2"
-                    } ${active ? "accent-active" : "text-stone-600 hover:bg-white/70 hover:text-stone-900"}`}
+                    } ${active ? "text-[#fff]" : "text-stone-600 hover:bg-white/70 hover:text-stone-900"}`}
                   >
+                    {active && (
+                      <motion.span
+                        layoutId={`nav-pill-${pillId}`}
+                        transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 32 }}
+                        className="accent-active absolute inset-0 -z-10 rounded-xl"
+                        aria-hidden
+                      >
+                        {!collapsed && <NavFlower href={href} />}
+                      </motion.span>
+                    )}
                     <Icon
-                      className={`accent-icon h-[18px] w-[18px] shrink-0 transition-transform duration-300 group-hover:scale-110 ${active ? "" : "text-stone-400 group-hover:text-brand-600"}`}
+                      className={`h-[18px] w-[18px] shrink-0 transition-transform duration-300 group-hover:scale-110 group-active:scale-95 ${active ? "text-[#fff]" : "text-stone-400 group-hover:text-brand-600"}`}
                       strokeWidth={1.75}
                       aria-hidden
                     />
                     {!collapsed && <span className="truncate">{label}</span>}
-                    {active && !collapsed && <NavFlower href={href} />}
                     {badge > 0 &&
                       (collapsed ? (
                         <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-orange-500 ring-2 ring-white" aria-label={`${badge} alerta(s)`} />

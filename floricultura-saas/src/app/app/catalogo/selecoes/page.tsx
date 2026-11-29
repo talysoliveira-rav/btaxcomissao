@@ -11,6 +11,7 @@ import { offerCandidates, offerActive } from "@/lib/offers-server";
 import type { Selection } from "@/lib/types";
 import { CatalogTabs } from "../tabs";
 import { deleteSelection, extendSelection } from "../vitrine-actions";
+import { Form } from "@/components/form";
 
 export const metadata = { title: "Seleções" };
 
@@ -77,18 +78,18 @@ export default async function SelectionsPage() {
                     {!expired ? (
                       <ShareLink url={url} message={`${s.customer_name ? `${s.customer_name.split(" ")[0]}, ` : ""}separei algumas opções para você — ${org.name}`} />
                     ) : (
-                      <form action={extendSelection}>
+                      <Form action={extendSelection} success="Seleção renovada por mais 7 dias">
                         <input type="hidden" name="id" value={s.id} />
                         <button className="text-sm font-medium text-brand-700 hover:underline">Reativar por mais 14 dias</button>
-                      </form>
+                      </Form>
                     )}
                   </div>
                   <div className="mt-3 flex justify-between border-t border-stone-200/60 pt-3 text-xs">
                     <span className="text-stone-400">Criada em {dateBR(s.created_at)}</span>
-                    <form action={deleteSelection}>
+                    <Form action={deleteSelection}>
                       <input type="hidden" name="id" value={s.id} />
                       <ConfirmButton variant="ghost" className="px-2 py-0.5 text-xs text-red-600" message="Excluir esta seleção? O link deixa de funcionar.">Excluir</ConfirmButton>
-                    </form>
+                    </Form>
                   </div>
                 </Card>
               </li>

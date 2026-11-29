@@ -1,9 +1,10 @@
 "use client";
 import { switchOrg } from "@/app/app/actions";
+import { Form } from "@/components/form";
 
 export function OrgSwitcher({ current, orgs }: { current: string; orgs: { id: string; name: string }[] }) {
   return (
-    <form action={switchOrg}>
+    <Form action={switchOrg}>
       <select
         name="org_id"
         defaultValue={current}
@@ -15,6 +16,6 @@ export function OrgSwitcher({ current, orgs }: { current: string; orgs: { id: st
         ))}
         <option value="__new">+ Nova floricultura</option>
       </select>
-    </form>
+    </Form>
   );
 }

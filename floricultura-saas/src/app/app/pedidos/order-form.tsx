@@ -1,4 +1,5 @@
 "use client";
+import { parseMoney } from "@/lib/validation";
 import { Store, Truck, X } from "lucide-react";
 import { useActionState, useMemo, useState } from "react";
 import { Alert, Button, Card, Field, Input, Select, Textarea } from "@/components/ui";
@@ -70,7 +71,7 @@ export function OrderForm({
   }, [customers, customerQuery]);
 
   const subtotal = items.reduce((a, i) => a + i.quantity * i.unit_price, 0);
-  const total = subtotal + (fulfillment === "entrega" ? Number(fee.replace(",", ".")) || 0 : 0) - (Number(discount.replace(",", ".")) || 0);
+  const total = subtotal + (fulfillment === "entrega" ? parseMoney(fee) ?? 0 : 0) - (parseMoney(discount) ?? 0);
 
   const updateItem = (key: number, patch: Partial<Item>) => setItems((list) => list.map((i) => (i.key === key ? { ...i, ...patch } : i)));
 
@@ -110,8 +111,8 @@ export function OrderForm({
     card_signature: n(String(fd.get("card_signature") ?? "")),
     anonymous: fd.get("anonymous") === "on",
     internal_notes: n(String(fd.get("internal_notes") ?? "")),
-    delivery_fee: Number(fee.replace(",", ".")) || 0,
-    discount: Number(discount.replace(",", ".")) || 0,
+    delivery_fee: parseMoney(fee) ?? 0,
+    discount: parseMoney(discount) ?? 0,
     payment_method: n(String(fd.get("payment_method") ?? "")),
     payment_status: (String(fd.get("payment_status")) as OrderPayload["payment_status"]) || "pendente",
     items: items
@@ -169,7 +170,7 @@ export function OrderForm({
                 <Input value={newCustomer.name} onChange={(e) => setNewCustomer({ ...newCustomer, name: e.target.value })} required />
               </Field>
               <Field label="Telefone / WhatsApp">
-                <Input value={newCustomer.phone} onChange={(e) => setNewCustomer({ ...newCustomer, phone: e.target.value })} />
+                <Input mask="phone" value={newCustomer.phone} onChange={(e) => setNewCustomer({ ...newCustomer, phone: e.target.value })} />
               </Field>
             </div>
           )}
@@ -273,7 +274,7 @@ export function OrderForm({
               <Input value={addr.recipient_name} onChange={(e) => setAddr({ ...addr, recipient_name: e.target.value })} />
             </Field>
             <Field label="Telefone do destinatário">
-              <Input value={addr.recipient_phone} onChange={(e) => setAddr({ ...addr, recipient_phone: e.target.value })} />
+              <Input mask="phone" value={addr.recipient_phone} onChange={(e) => setAddr({ ...addr, recipient_phone: e.target.value })} />
             </Field>
           </div>
 
@@ -370,10 +371,10 @@ export function OrderForm({
             </Field>
             <div className="grid grid-cols-2 gap-3">
               <Field label="Taxa de entrega">
-                <Input value={fee} onChange={(e) => setFee(e.target.value)} disabled={fulfillment === "retirada"} inputMode="decimal" />
+                <Input mask="money" value={fee} onChange={(e) => setFee(e.target.value)} disabled={fulfillment === "retirada"} />
               </Field>
               <Field label="Desconto">
-                <Input value={discount} onChange={(e) => setDiscount(e.target.value)} inputMode="decimal" />
+                <Input mask="money" value={discount} onChange={(e) => setDiscount(e.target.value)} />
               </Field>
             </div>
             <dl className="space-y-1 border-t border-stone-100 pt-3 text-sm">

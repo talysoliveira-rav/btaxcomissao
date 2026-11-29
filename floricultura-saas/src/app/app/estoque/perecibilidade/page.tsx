@@ -10,6 +10,7 @@ import {
 } from "@/lib/perishability";
 import { discardBatch, registerBatchLoss } from "../actions";
 import { StockTabs } from "../tabs";
+import { Form } from "@/components/form";
 
 export const metadata = { title: "Perecibilidade" };
 
@@ -112,7 +113,7 @@ export default async function PerishabilityPage() {
       <PageHeader title="Estoque" subtitle="Acompanhe a vida útil das flores e aja antes que virem prejuízo." />
       <StockTabs active="perecibilidade" alerts={count(["vencido", "critico"])} />
 
-      <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+      <div className="stagger-children grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
         <Stat icon={TriangleAlert} tone={count(["vencido"]) ? "warn" : "default"} label="Vencido no estoque" value={money(sum(["vencido"]))} hint={`${count(["vencido"])} lote(s) · descartar ou baixar`} />
         <Stat icon={Hourglass} tone={count(["critico"]) ? "warn" : "default"} label="Vence hoje/amanhã" value={money(sum(["critico"]))} hint={`${count(["critico"])} lote(s) · usar primeiro`} />
         <Stat icon={CircleAlert} label="Vence em 2–3 dias" value={money(sum(["atencao"]))} hint={`${count(["atencao"])} lote(s) · priorizar`} />
@@ -202,17 +203,17 @@ export default async function PerishabilityPage() {
                               <summary className="cursor-pointer list-none rounded-lg border border-stone-200 bg-white/80 px-2.5 py-1 text-xs font-medium text-stone-700 transition hover:border-brand-200 hover:text-brand-700">
                                 Perda parcial
                               </summary>
-                              <form action={registerBatchLoss} className="glass-strong mt-2 flex w-full flex-col gap-2 rounded-xl border border-white p-3 shadow-lg sm:absolute sm:right-0 sm:z-20 sm:mt-1 sm:w-56">
+                              <Form action={registerBatchLoss} success="Perda registrada" resetOnSuccess className="glass-strong mt-2 flex w-full flex-col gap-2 rounded-xl border border-white p-3 shadow-lg sm:absolute sm:right-0 sm:z-20 sm:mt-1 sm:w-56">
                                 <input type="hidden" name="batch_id" value={b.id} />
                                 <label className="text-xs text-stone-600">
                                   Quantidade perdida ({b.supplies.unit})
-                                  <input name="quantity" inputMode="decimal" required className="mt-1 w-full rounded-lg border border-stone-200 bg-white px-2 py-1.5 text-sm" />
+                                  <input name="quantity" inputMode="decimal" pattern="[0-9]+([,.][0-9]{1,3})?" title="Informe um número, ex.: 5 ou 2,5" maxLength={10} required className="mt-1 w-full rounded-lg border border-stone-200 bg-white px-2 py-1.5 text-sm" />
                                 </label>
                                 <input name="reason" placeholder="Motivo (murchou, quebrou…)" className="w-full rounded-lg border border-stone-200 bg-white px-2 py-1.5 text-sm" />
                                 <button className="btn-primary rounded-lg py-1.5 text-xs font-medium">Registrar perda</button>
-                              </form>
+                              </Form>
                             </details>
-                            <form action={discardBatch}>
+                            <Form action={discardBatch} success="Lote descartado">
                               <input type="hidden" name="batch_id" value={b.id} />
                               <ConfirmButton
                                 variant={b.urgency === "vencido" ? "danger" : "ghost"}
@@ -221,7 +222,7 @@ export default async function PerishabilityPage() {
                               >
                                 Descartar tudo
                               </ConfirmButton>
-                            </form>
+                            </Form>
                           </div>
                         </li>
                       );

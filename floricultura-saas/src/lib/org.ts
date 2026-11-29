@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { Organization, MemberRole } from "@/lib/types";
+import { FieldError } from "@/lib/form";
 
 export const ORG_COOKIE = "flora_org";
 export const ONBOARDING_HIDDEN_COOKIE = "flora_onboarding_hidden";
@@ -18,10 +19,11 @@ export type OrgContext = {
 /** Floricultura ativa do usuário logado. Redireciona para login/onboarding se necessário. */
 export const getOrgContext = cache(async (): Promise<OrgContext> => {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  // JWT verificado (assinatura ES256 + validade). Sem token válido = sem acesso.
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  if (!claims?.sub || claims.role !== "authenticated") redirect("/login");
+  const user = { id: claims.sub, email: typeof claims.email === "string" ? claims.email : undefined };
 
   const { data: memberships } = await supabase
     .from("memberships")
@@ -47,6 +49,6 @@ export const getOrgContext = cache(async (): Promise<OrgContext> => {
 
 export async function requireAdmin() {
   const ctx = await getOrgContext();
-  if (ctx.role === "staff") throw new Error("Apenas administradores podem fazer isso.");
+  if (ctx.role === "staff") throw new FieldError("Apenas administradores podem fazer isso.");
   return ctx;
 }
