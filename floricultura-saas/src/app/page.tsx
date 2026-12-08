@@ -659,7 +659,7 @@ export default function Home() {
                   </ul>
 
                   <a
-                    href={waLink(
+                    href={plan.checkoutUrl ?? waLink(
                       plan.price != null
                         ? `Olá! Tenho interesse no plano ${plan.name} do Florescer.`
                         : `Olá! Quero falar com um especialista sobre o plano ${plan.name} do Florescer.`
@@ -672,11 +672,24 @@ export default function Home() {
                         : "border border-stone-200 bg-white text-stone-800 hover:border-brand-200 hover:text-brand-700"
                     }`}
                   >
-                    <WhatsIcon />
-                    {plan.price != null
-                      ? `Quero o ${plan.name}`
-                      : "Falar com um especialista"}
+                    {!plan.checkoutUrl && <WhatsIcon />}
+                    {plan.checkoutUrl
+                      ? `Assinar o ${plan.name}`
+                      : plan.price != null
+                        ? `Quero o ${plan.name}`
+                        : "Falar com um especialista"}
                   </a>
+                  {plan.checkoutUrl && (
+                    <a
+                      href={waLink(`Olá! Tenho uma dúvida sobre o plano ${plan.name} do Florescer.`)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-3 inline-flex w-full items-center justify-center gap-2 text-sm font-medium text-stone-500 hover:text-brand-700"
+                    >
+                      <WhatsIcon /> Tirar dúvida no WhatsApp
+                    </a>
+                  )}
+                  {plan.checkoutUrl && <p className="mt-2 text-center text-xs text-stone-400">Garantia de 7 dias · sem fidelidade</p>}
                 </div>
               ))}
             </div>
