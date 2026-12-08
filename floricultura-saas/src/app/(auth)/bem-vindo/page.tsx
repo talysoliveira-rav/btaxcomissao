@@ -19,8 +19,8 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
   const help = waLink(`Oi! Acabei de assinar a Florescer${plan ? ` (plano ${plan.name})` : ""} e quero ajuda para começar.`);
 
   const steps = [
-    { title: "Crie seu acesso", text: "Use o mesmo e-mail que você informou no pagamento." },
-    { title: "Confirme o e-mail", text: "Enviamos um link. Ele vale por 1 hora." },
+    { title: "Abra o e-mail “Seu acesso à Florescer”", text: "Enviamos para o e-mail que você informou no pagamento. Pode levar alguns minutos; olhe também no spam." },
+    { title: "Crie sua senha", text: "Toque no botão do e-mail e escolha uma senha." },
     { title: "Dê nome à sua floricultura", text: "Leva menos de um minuto. Depois a gente te ajuda a cadastrar o catálogo pelo WhatsApp." },
   ];
 
@@ -36,7 +36,7 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
       )}
       <h1 className="text-xl font-semibold text-stone-900">Boas-vindas à Florescer!</h1>
       <p className="mt-1 text-sm leading-relaxed text-stone-500">
-        Menos flores no lixo, mais pedidos no WhatsApp. Faltam só 3 passos para abrir o seu painel.
+        Menos flores no lixo, mais pedidos no WhatsApp. Seu acesso já está a caminho do seu e-mail.
       </p>
 
       <ol className="mt-5 space-y-3 text-left">
@@ -56,8 +56,8 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
           Ir para o meu painel <ArrowRight className="h-4 w-4" aria-hidden />
         </Link>
       ) : (
-        <Link href={signupHref} className="btn-primary mt-5 flex w-full items-center justify-center gap-2 rounded-lg px-3.5 py-2.5 text-sm font-medium">
-          Criar meu acesso <ArrowRight className="h-4 w-4" aria-hidden />
+        <Link href="/login" className="btn-primary mt-5 flex w-full items-center justify-center gap-2 rounded-lg px-3.5 py-2.5 text-sm font-medium">
+          Já criei minha senha, entrar <ArrowRight className="h-4 w-4" aria-hidden />
         </Link>
       )}
       <a
@@ -66,11 +66,11 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
         rel="noopener noreferrer"
         className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-stone-200 bg-white px-3.5 py-2.5 text-sm font-medium text-stone-700 transition hover:border-brand-200 hover:text-brand-700"
       >
-        <MessageCircle className="h-4 w-4" aria-hidden /> Falar com a gente no WhatsApp
+        <MessageCircle className="h-4 w-4" aria-hidden /> Não chegou? Fale com a gente
       </a>
       {!user && (
         <p className="mt-5 text-sm text-stone-500">
-          Já tem conta? <Link href="/login" className="font-medium text-brand-600 hover:underline">Entrar</Link>
+          O e-mail não chegou? <Link href={signupHref} className="font-medium text-brand-600 hover:underline">Criar acesso manualmente</Link>
         </p>
       )}
     </div>
