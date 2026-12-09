@@ -12,11 +12,11 @@ function csp(nonce: string) {
   const ws = SUPABASE.replace(/^https/, "wss");
   return [
     `default-src 'self'`,
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ""}`,
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https://connect.facebook.net${dev ? " 'unsafe-eval'" : ""}`,
     `style-src 'self' 'unsafe-inline'`,
-    `img-src 'self' data: blob: ${SUPABASE}`,
+    `img-src 'self' data: blob: ${SUPABASE} https://www.facebook.com`,
     `font-src 'self' data:`,
-    `connect-src 'self' ${SUPABASE} ${ws}${dev ? " ws:" : ""}`,
+    `connect-src 'self' ${SUPABASE} ${ws} https://www.facebook.com https://connect.facebook.net${dev ? " ws:" : ""}`,
     `frame-src 'none'`,
     `frame-ancestors 'none'`,
     `object-src 'none'`,
