@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, MessageCircle, PartyPopper } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { PLANS, waLink } from "@/lib/plans";
+import { MetaPixel } from "@/components/meta-pixel";
 
 export const metadata = { title: "Boas-vindas" };
 
@@ -35,6 +36,7 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
 
   return (
     <div className="text-center">
+      <MetaPixel event={plan ? "Purchase" : undefined} params={plan ? { value: plan.price, currency: "BRL", content_name: plan.name } : undefined} />
       <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-[image:var(--rose-gradient)] text-[#fff] shadow-[0_12px_30px_-10px_rgb(219_39_119/0.6)]">
         <PartyPopper className="h-7 w-7" aria-hidden />
       </div>

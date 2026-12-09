@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import type { ReactNode } from "react"
 import Link from "next/link"
+import { MetaPixel, TrackedLink } from "@/components/meta-pixel"
 import {
   ArrowRight,
   CalendarHeart,
@@ -278,6 +279,7 @@ export default function Home() {
   return (
     <div className="min-h-screen overflow-x-clip">
       <AosProvider />
+      <MetaPixel />
       <ScrollProgress />
 
       {/* Cabeçalho: permanece estável para não competir com o conteúdo. */}
@@ -658,7 +660,9 @@ export default function Home() {
                     ))}
                   </ul>
 
-                  <a
+                  <TrackedLink
+                    event={plan.checkoutUrl ? "InitiateCheckout" : "Contact"}
+                    params={plan.price != null ? { content_name: plan.name, value: plan.price, currency: "BRL" } : { content_name: plan.name }}
                     href={plan.checkoutUrl ?? waLink(
                       plan.price != null
                         ? `Olá! Tenho interesse no plano ${plan.name} do Florescer.`
@@ -678,7 +682,7 @@ export default function Home() {
                       : plan.price != null
                         ? `Quero o ${plan.name}`
                         : "Falar com um especialista"}
-                  </a>
+                  </TrackedLink>
                   {plan.checkoutUrl && (
                     <a
                       href={waLink(`Olá! Tenho uma dúvida sobre o plano ${plan.name} do Florescer.`)}
