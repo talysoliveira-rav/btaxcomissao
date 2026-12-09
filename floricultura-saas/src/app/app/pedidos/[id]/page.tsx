@@ -6,11 +6,12 @@ import { createClient } from "@/lib/supabase/server";
 import { Badge, Button, ButtonLink, Card, Input, PageHeader, Select, Table } from "@/components/ui";
 import { ConfirmButton } from "@/components/confirm-button";
 import {
-  dateBR, dateTimeBR, formatAddress, money, PAYMENT_LABEL, PAYMENT_METHODS, PERIOD_LABEL, STATUS_COLOR, STATUS_FLOW, STATUS_LABEL, whatsappLink,
+  dateBR, dateTimeBR, formatAddress, money, num, PAYMENT_LABEL, PAYMENT_METHODS, PERIOD_LABEL, STATUS_COLOR, STATUS_FLOW, STATUS_LABEL, whatsappLink,
 } from "@/lib/format";
 import type { Driver, Order, OrderItem, OrderStatus } from "@/lib/types";
 import { assignDriver, duplicateOrder, markPaid, setOrderStatus } from "../actions";
 import { Form } from "@/components/form";
+import { orderShortages } from "@/lib/order-checks";
 
 export const metadata = { title: "Pedido" };
 
@@ -30,6 +31,8 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const idx = STATUS_FLOW.indexOf(o.status);
   const next: OrderStatus | undefined = idx >= 0 ? STATUS_FLOW[idx + 1] : undefined;
   const closed = o.status === "entregue" || o.status === "cancelado";
+  // antes de ir para produção: avisa já na tela se a ficha técnica pede mais flor do que há
+  const shortages = !closed && !o.stock_consumed ? await orderShortages(supabase, o.id) : [];
   const customerPhone = o.customers?.phone;
   const waCustomer = whatsappLink(
     customerPhone,
@@ -68,6 +71,20 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
           ))}
           {o.status === "cancelado" && <Badge className={STATUS_COLOR.cancelado}>Cancelado</Badge>}
         </div>
+        {shortages.length > 0 && (
+          <div role="alert" className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-900">
+            <p className="flex items-center gap-1.5 font-semibold"><TriangleAlert className="h-4 w-4" aria-hidden /> Estoque insuficiente para este pedido</p>
+            <ul className="mt-1 space-y-0.5 text-[13px]">
+              {shortages.map((x) => (
+                <li key={x.name}>
+                  {x.name}: precisa de {num(x.need)} {x.unit}, há {num(Math.max(0, x.have))}.{" "}
+                  <span className="text-amber-700">Faltam {num(x.need - Math.max(0, x.have))} {x.unit}.</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-1 text-xs text-amber-700">Registre a compra em Estoque antes de iniciar a produção, ou avance assim mesmo (o saldo ficará negativo).</p>
+          </div>
+        )}
         {!closed && (
           <div className="mt-4 flex flex-wrap items-end gap-2 border-t border-stone-100 pt-4">
             {next && (

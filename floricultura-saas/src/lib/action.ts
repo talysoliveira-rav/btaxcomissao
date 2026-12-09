@@ -2,8 +2,10 @@ import "server-only";
 import { unstable_rethrow } from "next/navigation";
 import { userMessage } from "./form";
 
-/** Resultado padrão das server actions de formulário. */
-export type ActionResult = { ok?: boolean; error?: string } | undefined;
+import type { ConfirmPrompt } from "./confirm";
+
+/** Resultado padrão das server actions de formulário. { confirm } = a ação parou e quer uma confirmação. */
+export type ActionResult = { ok?: boolean; error?: string; confirm?: ConfirmPrompt } | undefined;
 
 /**
  * Executa a ação e devolve { ok } ou { error } em vez de estourar a página.
@@ -13,7 +15,9 @@ export type ActionResult = { ok?: boolean; error?: string } | undefined;
  */
 export async function run(fn: () => Promise<unknown>): Promise<ActionResult> {
   try {
-    await fn();
+    const r = await fn();
+    // a ação pode parar pedindo confirmação: repassa a pergunta para o formulário
+    if (r && typeof r === "object" && "confirm" in r && (r as { confirm?: unknown }).confirm) return r as ActionResult;
     return { ok: true };
   } catch (e) {
     unstable_rethrow(e);

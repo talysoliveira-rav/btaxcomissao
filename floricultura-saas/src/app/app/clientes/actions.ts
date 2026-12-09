@@ -20,6 +20,11 @@ export async function createCustomer(fd: FormData): Promise<ActionResult> {
     const supabase = await createClient();
     const { data, error } = await supabase.from("customers").insert({ ...customerRow(fd), org_id: org.id }).select("id").single();
     if (error) throw new Error(error.message);
+    // "Salvar e cadastrar outro": fica na lista com o formulário limpo
+    if (fd.get("next") === "outro") {
+      revalidatePath("/app/clientes");
+      return;
+    }
     redirect(`/app/clientes/${data.id}`);
   });
 }

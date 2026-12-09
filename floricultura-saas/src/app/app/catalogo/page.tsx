@@ -76,13 +76,14 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={p.image_url} alt="" className="h-11 w-11 shrink-0 rounded-lg object-cover" loading="lazy" />
                         ) : (
-                          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-stone-100 text-stone-400" title="Sem foto"><ImageOff className="h-4 w-4" /></span>
+                          <Link href={`/app/catalogo/${p.id}#fotos`} className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-dashed border-brand-300 bg-brand-50 text-brand-600 transition hover:bg-brand-100" title="Adicionar foto" aria-label={`Adicionar foto de ${p.name}`}><ImageOff className="h-4 w-4" /></Link>
                         )}
                         <div className="min-w-0">
                         <Link href={`/app/catalogo/${p.id}`} className="font-medium hover:text-brand-700">{p.name}</Link>
                         <span className="block text-xs text-stone-500">
                           {p.category ?? "Sem categoria"}
                           {!p.active && " · inativo"}
+                          {!p.image_url && <Badge className="ml-2 bg-brand-50 text-brand-700">sem foto</Badge>}
                           {p.product_components.length === 0 && <Badge className="ml-2 bg-amber-50 text-amber-700">sem ficha técnica</Badge>}
                           {org.storefront_enabled && p.active && p.show_in_store && <Badge className="ml-2 bg-brand-50 text-brand-700">na vitrine</Badge>}
                         </span>

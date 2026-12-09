@@ -35,7 +35,7 @@ export async function createProduct(fd: FormData): Promise<ActionResult> {
     const supabase = await createClient();
     const { data, error } = await supabase.from("products").insert({ ...productRow(fd), org_id: org.id }).select("id").single();
     if (error) throw new Error(error.message);
-    redirect(`/app/catalogo/${data.id}`);
+    redirect(`/app/catalogo/${data.id}?novo=1`);
   });
 }
 

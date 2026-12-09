@@ -5,6 +5,8 @@ import { ArrowRight, Bike, Clock, GripVertical, MapPin, Store, TriangleAlert, Wa
 import { PERIOD_LABEL, STATUS_LABEL, dateBR } from "@/lib/format";
 import type { DeliveryPeriod, OrderStatus } from "@/lib/types";
 import { moveOrder } from "../pedidos/actions";
+import { ConfirmDialog } from "@/components/confirm-dialog";
+import type { ConfirmPrompt } from "@/lib/confirm";
 
 export type BoardCard = {
   id: string;
@@ -58,20 +60,33 @@ export function Board({ cards, showDate }: { cards: BoardCard[]; showDate: boole
   const [dragId, setDragId] = useState<string | null>(null);
   const [overCol, setOverCol] = useState<OrderStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [ask, setAsk] = useState<{ id: string; status: OrderStatus; prompt: ConfirmPrompt } | null>(null);
 
-  function move(id: string, status: OrderStatus) {
+  function move(id: string, status: OrderStatus, confirmed = false) {
     const card = optimistic.find((c) => c.id === id);
     if (!card || card.status === status) return;
     setError(null);
     startTransition(async () => {
       applyMove({ id, status });
-      const res = await moveOrder(id, status);
-      if (res.error) setError(`Pedido #${card.number}: ${res.error}`);
+      const res = await moveOrder(id, status, confirmed);
+      // falta flor ou data adiantada: o cartão volta e pedimos confirmação
+      if (res.confirm) setAsk({ id, status, prompt: res.confirm });
+      else if (res.error) setError(`Pedido #${card.number}: ${res.error}`);
     });
   }
 
   return (
     <>
+      <ConfirmDialog
+        prompt={ask?.prompt ?? null}
+        onCancel={() => setAsk(null)}
+        onConfirm={() => {
+          if (!ask) return;
+          const a = ask;
+          setAsk(null);
+          move(a.id, a.status, true);
+        }}
+      />
       {error && (
         <div role="alert" className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
           <TriangleAlert className="h-4 w-4 shrink-0" /> {error}

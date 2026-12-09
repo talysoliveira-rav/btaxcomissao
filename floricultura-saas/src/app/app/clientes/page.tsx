@@ -60,13 +60,16 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
           )}
         </Card>
         <Card icon={UserPlus} title="Novo cliente">
-          <Form action={createCustomer} className="space-y-3">
+          <Form action={createCustomer} success="Cliente cadastrado" resetOnSuccess className="space-y-3">
             <Field label="Nome"><Input name="name" required maxLength={120} /></Field>
             <Field label="Telefone / WhatsApp"><Input name="phone" mask="phone" /></Field>
             <Field label="E-mail"><Input name="email" type="email" maxLength={254} autoComplete="email" /></Field>
             <Field label="CPF/CNPJ"><Input name="document" mask="document" /></Field>
             <Field label="Observações"><Textarea name="notes" placeholder="Preferências, alergias, flores favoritas…" /></Field>
-            <SubmitButton className="w-full">Cadastrar</SubmitButton>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <SubmitButton className="w-full" doneText={false}>Cadastrar e abrir</SubmitButton>
+              <SubmitButton variant="secondary" name="next" value="outro" className="w-full">Salvar e cadastrar outro</SubmitButton>
+            </div>
           </Form>
         </Card>
       </div>

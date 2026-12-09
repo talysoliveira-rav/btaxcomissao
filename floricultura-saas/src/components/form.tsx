@@ -1,8 +1,10 @@
 "use client";
 import { createContext, useContext, useRef, useState, useTransition, type ComponentProps, type FormEvent } from "react";
 import { toast } from "./toast";
+import { ConfirmDialog } from "./confirm-dialog";
+import type { ConfirmPrompt } from "@/lib/confirm";
 
-type Result = { ok?: boolean; error?: string } | undefined | void;
+type Result = { ok?: boolean; error?: string; confirm?: ConfirmPrompt } | undefined | void;
 type Status = { pending: boolean; state: "idle" | "success" | "error"; at: number };
 
 const FormStatusCtx = createContext<Status | null>(null);
@@ -31,6 +33,7 @@ export function Form({
   const ref = useRef<HTMLFormElement>(null);
   const [pending, start] = useTransition();
   const [status, setStatus] = useState<Status>({ pending: false, state: "idle", at: 0 });
+  const [ask, setAsk] = useState<{ prompt: ConfirmPrompt; fd: FormData } | null>(null);
 
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -44,10 +47,18 @@ export function Form({
       return;
     }
     const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLElement | null;
-    const fd = new FormData(form, submitter);
+    send(new FormData(form, submitter), form);
+  }
+
+  function send(fd: FormData, form: HTMLFormElement) {
     start(async () => {
       try {
         const r = await action(fd);
+        if (r && r.confirm) {
+          setAsk({ prompt: r.confirm, fd });
+          setStatus({ pending: false, state: "idle", at: 0 });
+          return;
+        }
         if (r && r.error) {
           toast.error(r.error);
           setStatus({ pending: false, state: "error", at: Date.now() });
@@ -55,7 +66,11 @@ export function Form({
         }
         if (success) toast.success(success);
         setStatus({ pending: false, state: "success", at: Date.now() });
-        if (resetOnSuccess) form.reset();
+        if (resetOnSuccess) {
+          form.reset();
+          // volta o cursor para o primeiro campo, pronto para o próximo cadastro
+          form.querySelector<HTMLInputElement>("input:not([type=hidden]), textarea, select")?.focus();
+        }
         onSuccess?.();
       } catch (err) {
         // redirect() do servidor também passa por aqui em alguns casos: deixa o Next seguir
@@ -71,6 +86,18 @@ export function Form({
       <form ref={ref} {...props} onSubmit={submit} noValidate={false} aria-busy={pending || undefined}>
         {children}
       </form>
+      <ConfirmDialog
+        prompt={ask?.prompt ?? null}
+        busy={pending}
+        onCancel={() => setAsk(null)}
+        onConfirm={() => {
+          if (!ask || !ref.current) return;
+          const fd = ask.fd;
+          fd.set("confirm", "1");
+          setAsk(null);
+          send(fd, ref.current);
+        }}
+      />
     </FormStatusCtx.Provider>
   );
 }

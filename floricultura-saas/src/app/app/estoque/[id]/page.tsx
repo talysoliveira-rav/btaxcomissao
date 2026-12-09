@@ -10,6 +10,7 @@ import { dateBR, dateTimeBR, money, MOVEMENT_LABEL, num, todayISO } from "@/lib/
 import type { StockMovementType, Supply } from "@/lib/types";
 import { adjustSupply, deleteSupply, discardBatch, receiveSupply, updateSupply } from "../actions";
 import { SupplyFields } from "../supply-fields";
+import { MultipleQuantity } from "../multiple-quantity";
 import { Form } from "@/components/form";
 
 export const metadata = { title: "Insumo" };
@@ -18,21 +19,35 @@ export default async function SupplyPage({ params }: { params: Promise<{ id: str
   const { id } = await params;
   const { org } = await getOrgContext();
   const supabase = await createClient();
-  const [{ data: supply }, { data: cats }, { data: batches }, { data: moves }, { data: usedIn }] = await Promise.all([
+  const [{ data: supply }, { data: cats }, { data: batches }, { data: moves }, { data: usedIn }, { data: suppliers }] = await Promise.all([
     supabase.from("supplies").select("*").eq("id", id).eq("org_id", org.id).maybeSingle(),
     supabase.from("supply_categories").select("id, name").eq("org_id", org.id).order("name"),
     supabase.from("supply_batches").select("*").eq("supply_id", id).gt("remaining", 0).order("expires_at", { nullsFirst: false }),
     supabase.from("stock_movements").select("*").eq("supply_id", id).order("created_at", { ascending: false }).limit(50),
     supabase.from("product_components").select("quantity, products(id, name)").eq("supply_id", id),
+    supabase.from("supply_batches").select("supply_id, supplier, created_at").eq("org_id", org.id).not("supplier", "is", null).order("created_at", { ascending: false }).limit(300),
   ]);
   if (!supply) notFound();
   const s = supply as Supply;
   const today = todayISO();
+  // fornecedor sugerido = o da última entrada deste insumo; a lista traz todos os já usados na floricultura
+  const supRows = (suppliers ?? []) as { supply_id: string; supplier: string }[];
+  const lastSupplier = supRows.find((r) => r.supply_id === s.id && r.supplier.trim())?.supplier.trim() ?? "";
+  const knownSuppliers = [...new Set(supRows.map((r) => r.supplier.trim()).filter(Boolean))].slice(0, 30);
   const losses30 = (moves ?? []).filter((m: { type: string; created_at: string }) => m.type === "perda" && m.created_at >= todayISO(-30)).reduce((a: number, m: { quantity: number }) => a - Number(m.quantity), 0);
 
   return (
     <>
       <PageHeader title={s.name} subtitle={<Link href="/app/estoque" className="hover:underline">← Estoque</Link>} />
+      {Number(s.quantity) < 0 && (
+        <div role="alert" className="mb-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-800">
+          <PackageMinus className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+          <span>
+            <b>Saldo negativo ({num(s.quantity)} {s.unit}).</b> Um pedido usou mais do que havia no estoque. Registre a entrada que faltou
+            ou faça um inventário com a contagem real.
+          </span>
+        </div>
+      )}
       <div className="mb-6 grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
         <Stat label="Saldo" value={`${num(s.quantity)} ${s.unit}`} hint={Number(s.quantity) <= Number(s.min_quantity) ? "abaixo do mínimo" : `mínimo ${num(s.min_quantity)}`} />
         <Stat label="Custo unitário" value={money(s.cost)} />
@@ -47,12 +62,15 @@ export default async function SupplyPage({ params }: { params: Promise<{ id: str
               <Form action={receiveSupply} success="Entrada registrada" resetOnSuccess className="space-y-3">
                 <input type="hidden" name="supply_id" value={s.id} />
                 <div className="grid grid-cols-2 gap-3">
-                  <Field label={`Quantidade (${s.unit})`}><Input name="quantity" mask="decimal" required /></Field>
+                  <Field label={`Quantidade (${s.unit})`}><MultipleQuantity name="quantity" multiple={Number(s.purchase_multiple) || 1} unit={s.unit} /></Field>
                   <Field label="Custo unit. (R$)"><Input name="unit_cost" mask="money" defaultValue={s.cost} /></Field>
-                  <Field label="Fornecedor"><Input name="supplier" placeholder="CEASA, Holambra…" /></Field>
+                  <Field label="Fornecedor" hint={lastSupplier ? "Sugerido pela última entrada" : undefined}>
+                    <Input name="supplier" placeholder="CEASA, Holambra…" defaultValue={lastSupplier} list="fornecedores" maxLength={80} />
+                  </Field>
                   <Field label="Validade"><Input name="expires_at" type="date" /></Field>
                 </div>
                 {s.shelf_life_days && <p className="text-xs text-stone-500">Sem validade informada, usamos {s.shelf_life_days} dias a partir de hoje.</p>}
+                <datalist id="fornecedores">{knownSuppliers.map((f) => <option key={f} value={f} />)}</datalist>
                 <SubmitButton variant="leaf" className="w-full">Registrar entrada</SubmitButton>
               </Form>
             </Card>

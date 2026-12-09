@@ -17,8 +17,9 @@ import { Form } from "@/components/form";
 
 export const metadata = { title: "Produto" };
 
-export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ProductPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ novo?: string }> }) {
   const { id } = await params;
+  const { novo } = await searchParams;
   const { org } = await getOrgContext();
   const supabase = await createClient();
   const [{ data: product }, { data: comps }, { data: supplies }, { data: sold }, { data: imgs }, base] = await Promise.all([
@@ -53,10 +54,21 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
         <Stat label="Margem bruta" value={`${margin.toFixed(0)}%`} hint={`${money(Number(p.price) - cost)} por unidade`} />
         <Stat label="Dá para montar" value={canMake === null ? "—" : canMake} hint={`com o estoque atual · ${soldQty} vendidos`} />
       </div>
+      {images.length === 0 && (
+        <a href="#fotos" className={`mb-6 flex items-center gap-3 rounded-2xl border px-4 py-3 transition hover:shadow-md ${novo ? "border-brand-300 bg-[image:var(--rose-gradient)] text-[#fff]" : "border-brand-200 bg-brand-50 text-brand-800"}`}>
+          <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${novo ? "bg-white/20" : "bg-white text-brand-600"}`}><Camera className="h-5 w-5" aria-hidden /></span>
+          <span className="text-sm">
+            <b className="block font-semibold">{novo ? "Produto criado! Agora adicione uma foto." : "Este produto ainda não tem foto."}</b>
+            Produtos com foto vendem mais na vitrine e deixam o catálogo mais bonito. Dá para tirar direto do celular.
+          </span>
+        </a>
+      )}
       <div className="mb-6 grid gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2" icon={Camera} title={`Fotos (${images.length})`}>
-          <ImageManager orgId={org.id} productId={p.id} images={images} />
-        </Card>
+        <div id="fotos" className="scroll-mt-24 lg:col-span-2">
+          <Card className={images.length === 0 && novo ? "h-full ring-2 ring-brand-300" : "h-full"} icon={Camera} title={`Fotos (${images.length})`}>
+            <ImageManager orgId={org.id} productId={p.id} images={images} />
+          </Card>
+        </div>
         <Card icon={Store} title="Na vitrine" actions={visible ? <Badge className="bg-emerald-50 text-emerald-700">Visível</Badge> : <Badge>Oculto</Badge>}>
           {!org.storefront_enabled ? (
             <p className="text-sm text-stone-600">

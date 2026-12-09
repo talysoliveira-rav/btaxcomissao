@@ -29,7 +29,7 @@ export default async function ShoppingPage({ searchParams }: { searchParams: Pro
     supabase.from("supplies").select("id, name, unit, min_quantity, cost, shelf_life_days, purchase_multiple, supply_categories(name)").eq("org_id", org.id).eq("active", true).order("name"),
     supabase
       .from("supply_batches")
-      .select("supply_id, remaining, expires_at, supplier, unit_cost, received_at")
+      .select("supply_id, remaining, expires_at, supplier, unit_cost, received_at, created_at")
       .eq("org_id", org.id)
       .or(`remaining.gt.0,received_at.gte.${todayISO(-90)}`),
     supabase

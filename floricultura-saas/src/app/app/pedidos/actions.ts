@@ -8,6 +8,7 @@ import { getOrgContext } from "@/lib/org";
 import type { OrderStatus } from "@/lib/types";
 import { isValidPhone, maskPhone, sanitizeText } from "@/lib/validation";
 import { FieldError, uuid } from "@/lib/form";
+import { statusChangePrompt, type ConfirmPrompt } from "@/lib/order-checks";
 
 /** Texto curto saneado (até `max` caracteres); vazio vira null. */
 const text = (max = 200, multiline = false) =>
@@ -168,6 +169,10 @@ export async function setOrderStatus(fd: FormData): Promise<ActionResult> {
     const status = String(fd.get("status")) as OrderStatus;
     if (!STATUSES.includes(status)) throw new FieldError("Status inválido.");
     const supabase = await createClient();
+    if (fd.get("confirm") !== "1") {
+      const prompt = await statusChangePrompt(supabase, id, status);
+      if (prompt) return { confirm: prompt };
+    }
     const update: Record<string, unknown> = { status };
     const proof = fd.get("delivery_proof");
     if (typeof proof === "string" && proof.trim()) update.delivery_proof = proof.trim();
@@ -224,8 +229,13 @@ export async function duplicateOrder(fd: FormData): Promise<ActionResult> {
 }
 
 /** Usado pelo quadro de produção: devolve o erro em vez de lançar, para a UI desfazer o movimento. */
-export async function moveOrder(id: string, status: OrderStatus): Promise<{ error?: string }> {
+export async function moveOrder(id: string, status: OrderStatus, confirmed = false): Promise<{ error?: string; confirm?: ConfirmPrompt }> {
+  if (!/^[0-9a-f-]{36}$/i.test(id) || !STATUSES.includes(status)) return { error: "Pedido inválido." };
   const supabase = await createClient();
+  if (!confirmed) {
+    const prompt = await statusChangePrompt(supabase, id, status);
+    if (prompt) return { confirm: prompt };
+  }
   const { error } = await supabase.from("orders").update({ status }).eq("id", id);
   if (error) return { error: "Não foi possível mover o pedido. Tente de novo." };
   revalidatePath("/app", "layout");

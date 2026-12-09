@@ -13,7 +13,7 @@ export type ShopSupply = {
   purchase_multiple: number;
   category: string | null;
 };
-export type ShopBatch = { supply_id: string; remaining: number; expires_at: string | null; supplier: string | null; unit_cost: number; received_at: string };
+export type ShopBatch = { supply_id: string; remaining: number; expires_at: string | null; supplier: string | null; unit_cost: number; received_at: string; created_at?: string };
 /** Uso já agendado: quantidade de um insumo necessária numa data (pedidos ainda não produzidos). */
 export type ShopNeed = { supply_id: string; date: string; qty: number; order: number };
 
@@ -81,7 +81,11 @@ export function computeShopping(opts: {
     const suggested = need > 0.0001 ? Math.ceil(need / multiple - 1e-9) * multiple : 0;
 
     // fornecedor e custo da compra mais recente
-    const last = [...mine].sort((a, b) => b.received_at.localeCompare(a.received_at))[0];
+    // mais recente primeiro (data da entrada e, no mesmo dia, a hora do registro)
+    const recent = [...mine].sort((a, b) => b.received_at.localeCompare(a.received_at) || (b.created_at ?? "").localeCompare(a.created_at ?? ""));
+    const last = recent[0];
+    // fornecedor sugerido: o da entrada mais recente que tenha fornecedor informado
+    const lastSupplier = recent.find((b) => b.supplier?.trim())?.supplier?.trim();
     const unitCost = Number(last?.unit_cost) || Number(s.cost) || 0;
 
     const reasons: string[] = [];
@@ -107,7 +111,7 @@ export function computeShopping(opts: {
       suggested,
       unitCost,
       estCost: suggested * unitCost,
-      supplier: last?.supplier?.trim() || "Sem fornecedor definido",
+      supplier: lastSupplier || "Sem fornecedor definido",
       daysCovered,
       rebuyIn: shelf && shelf < horizon ? shelf : null,
       reasons,
