@@ -366,7 +366,7 @@ export default function Home() {
 
               <HeroItem>
                 <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2.5 text-xs text-stone-600 sm:mt-8 sm:text-sm">
-                  {["Sem instalar nada", "Funciona no celular", "Sem fidelidade"].map((item) => (
+                  {["Sem instalar nada", "Funciona no celular", "Sem fidelidade", "Suporte humano no WhatsApp"].map((item) => (
                     <li key={item} className="flex items-center gap-1.5">
                       <span className="grid h-5 w-5 place-items-center rounded-full bg-brand-50">
                         <Check className="h-3.5 w-3.5 text-brand-600" aria-hidden="true" />
@@ -600,7 +600,7 @@ export default function Home() {
             <SectionTitle
               eyebrow="Planos"
               title="Escolha o momento da sua floricultura"
-              text="Mensalidade sem fidelidade. Cancele quando quiser."
+              text="Mensalidade sem fidelidade. Cancele quando quiser. Suporte humano no WhatsApp, com resposta em até 2h no horário comercial."
             />
 
             <div className="mt-10 grid items-stretch gap-4 sm:mt-14 sm:gap-5 lg:grid-cols-3">
@@ -659,7 +659,7 @@ export default function Home() {
                   </ul>
 
                   <a
-                    href={waLink(
+                    href={plan.checkoutUrl ?? waLink(
                       plan.price != null
                         ? `Olá! Tenho interesse no plano ${plan.name} do Florescer.`
                         : `Olá! Quero falar com um especialista sobre o plano ${plan.name} do Florescer.`
@@ -672,11 +672,24 @@ export default function Home() {
                         : "border border-stone-200 bg-white text-stone-800 hover:border-brand-200 hover:text-brand-700"
                     }`}
                   >
-                    <WhatsIcon />
-                    {plan.price != null
-                      ? `Quero o ${plan.name}`
-                      : "Falar com um especialista"}
+                    {!plan.checkoutUrl && <WhatsIcon />}
+                    {plan.checkoutUrl
+                      ? `Assinar o ${plan.name}`
+                      : plan.price != null
+                        ? `Quero o ${plan.name}`
+                        : "Falar com um especialista"}
                   </a>
+                  {plan.checkoutUrl && (
+                    <a
+                      href={waLink(`Olá! Tenho uma dúvida sobre o plano ${plan.name} do Florescer.`)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-3 inline-flex w-full items-center justify-center gap-2 text-sm font-medium text-stone-500 hover:text-brand-700"
+                    >
+                      <WhatsIcon /> Tirar dúvida no WhatsApp
+                    </a>
+                  )}
+                  {plan.checkoutUrl && <p className="mt-2 text-center text-xs text-stone-400">Garantia de 7 dias · sem fidelidade · suporte humano</p>}
                 </div>
               ))}
             </div>

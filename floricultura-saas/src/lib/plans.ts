@@ -14,6 +14,8 @@ export type Plan = {
   price: number | null;
   tagline: string;
   highlight?: boolean;
+  /** Link de pagamento (assinatura) na Sinnu */
+  checkoutUrl?: string;
   features: string[];
 };
 
@@ -22,6 +24,7 @@ export const PLANS: Plan[] = [
     key: "essencial",
     name: "Essencial",
     price: 97,
+    checkoutUrl: "https://pay.sinnu.com.br/pK4A5f3L",
     tagline: "Para organizar o dia a dia da loja",
     features: [
       "Pedidos com cartão, destinatário e pagamento",
@@ -36,6 +39,7 @@ export const PLANS: Plan[] = [
     key: "profissional",
     name: "Profissional",
     price: 197,
+    checkoutUrl: "https://pay.sinnu.com.br/JeE62LCY",
     tagline: "Para vender mais e perder menos flores",
     highlight: true,
     features: [
