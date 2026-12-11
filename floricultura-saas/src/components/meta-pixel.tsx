@@ -41,3 +41,33 @@ export function MetaPixel({ event, params }: { event?: string; params?: Record<s
 export function TrackedLink({ event, params, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { event?: string; params?: Record<string, unknown> }) {
   return <a {...props} onClick={(e) => { if (event) track(event, params); props.onClick?.(e); }} />;
 }
+
+/**
+ * Medição da landing: clique em qualquer link do WhatsApp vira "Contact" e a
+ * chegada à seção de planos (#planos) vira "ViewContent", uma vez por visita.
+ */
+export function LandingTracking() {
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as Element | null)?.closest?.("a[href*='wa.me']");
+      if (!a) return;
+      const section = a.closest("section[id], header, footer");
+      track("Contact", { content_name: section?.id || section?.tagName.toLowerCase() || "pagina" });
+    };
+    document.addEventListener("click", onClick, true);
+
+    const planos = document.getElementById("planos");
+    let io: IntersectionObserver | undefined;
+    if (planos && "IntersectionObserver" in window) {
+      io = new IntersectionObserver((entries) => {
+        if (entries.some((en) => en.isIntersecting)) {
+          track("ViewContent", { content_name: "planos" });
+          io?.disconnect();
+        }
+      }, { threshold: 0.25 });
+      io.observe(planos);
+    }
+    return () => { document.removeEventListener("click", onClick, true); io?.disconnect(); };
+  }, []);
+  return null;
+}

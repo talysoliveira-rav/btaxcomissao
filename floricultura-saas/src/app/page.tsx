@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import type { ReactNode } from "react"
 import Link from "next/link"
-import { MetaPixel, TrackedLink } from "@/components/meta-pixel"
+import { LandingTracking, MetaPixel, TrackedLink } from "@/components/meta-pixel"
 import {
   ArrowRight,
   CalendarHeart,
@@ -280,6 +280,7 @@ export default function Home() {
     <div className="min-h-screen overflow-x-clip">
       <AosProvider />
       <MetaPixel />
+      <LandingTracking />
       <ScrollProgress />
 
       {/* Cabeçalho: permanece estável para não competir com o conteúdo. */}
@@ -309,6 +310,12 @@ export default function Home() {
           </nav>
 
           <div className="ml-auto flex items-center gap-2">
+            <a
+              href="#planos"
+              className="rounded-lg px-2.5 py-2 text-xs font-medium text-stone-700 transition-colors hover:text-brand-700 md:hidden"
+            >
+              Planos
+            </a>
             <Link
               href="/login"
               className="hidden rounded-lg px-3 py-2 text-sm font-medium text-stone-700 transition-colors hover:text-stone-950 sm:inline-flex"
@@ -358,12 +365,18 @@ export default function Home() {
                   </CtaWhats>
                 </Magnetic>
                 <a
-                  href="#funcionalidades"
+                  href="#planos"
                   className="group inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-stone-200/90 bg-white/80 px-6 py-3.5 text-sm font-medium text-stone-700 transition-colors hover:border-brand-200 hover:bg-white hover:text-brand-700 sm:w-auto sm:text-base"
                 >
-                  Ver como funciona
+                  Ver planos e preços
                   <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
                 </a>
+              </HeroItem>
+
+              <HeroItem>
+                <p className="mt-3 text-sm text-stone-600">
+                  Planos a partir de <strong className="font-semibold text-stone-900">R$ 97/mês</strong> · garantia de 7 dias · sem fidelidade
+                </p>
               </HeroItem>
 
               <HeroItem>
