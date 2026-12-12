@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createRavoperoLead } from "@/lib/ravopero";
@@ -8,6 +8,7 @@ import { PLANS } from "@/lib/plans";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 const Body = z.object({
   name: z.string().trim().min(2).max(80),
@@ -62,7 +63,8 @@ export async function POST(req: Request) {
     console.error("lead: falha ao gravar origem", e instanceof Error ? e.message : e);
   }
 
-  await Promise.all([
+  // o CRM pode levar vários segundos: o visitante já segue para o pagamento e o envio termina em segundo plano
+  after(() => Promise.all([
     createRavoperoLead({
       name: body.name,
       email: body.email,
@@ -82,7 +84,7 @@ export async function POST(req: Request) {
       value: chosen.price ?? undefined,
       contentName: chosen.key,
     }),
-  ]);
+  ]));
 
   return NextResponse.json({ checkoutUrl: chosen.checkoutUrl });
 }

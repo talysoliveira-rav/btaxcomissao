@@ -55,11 +55,23 @@ export function ravoperoPayload(lead: RavoperoLead) {
   };
 }
 
-/** Grava uma linha em integration_logs (nunca derruba o fluxo). */
+/**
+ * Grava uma linha em integration_logs pela função write_integration_log (protegida por INTEGRATION_LOG_SECRET).
+ * Não depende da service role e nunca derruba o fluxo.
+ */
 async function logIntegration(row: Record<string, unknown>) {
+  const secret = process.env.INTEGRATION_LOG_SECRET;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!secret || !url || !anon) return console.error("ravopero: log desativado (INTEGRATION_LOG_SECRET ausente)");
   try {
-    const { createAdminClient } = await import("./supabase/admin");
-    await createAdminClient().from("integration_logs").insert({ provider: "ravopero", ...row });
+    const res = await fetch(`${url}/rest/v1/rpc/write_integration_log`, {
+      method: "POST",
+      headers: { apikey: anon, Authorization: `Bearer ${anon}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_secret: secret, p_row: { provider: "ravopero", ...row } }),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) console.error("ravopero: falha ao gravar log", res.status, (await res.text()).slice(0, 200));
   } catch (e) {
     console.error("ravopero: falha ao gravar log", e instanceof Error ? e.message : e);
   }
@@ -87,7 +99,7 @@ export async function createRavoperoLead(lead: RavoperoLead): Promise<{ ok: bool
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(30000),
     });
     const body = (await res.json().catch(() => null)) as { ok?: boolean; error?: string; message?: string; data?: { dealId?: string } } | null;
     const ok = res.ok && body?.ok !== false;
