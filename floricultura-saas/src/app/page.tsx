@@ -25,9 +25,10 @@ import {
 import { LogoMark } from "@/components/logo"
 import { Lily, Lotus, Orchid } from "@/components/flowers"
 import AosProvider from "@/components/jp/animation/aos-provider"
-import { BlurText, BorderBeam, GradientText, Magnetic, Marquee, Petals, ScrollProgress, SpotlightCard, TiltCard } from "@/components/magic/effects"
+import { BlurText, BorderBeam, Magnetic, Marquee, Petals, ScrollProgress, SpotlightCard, TiltCard } from "@/components/magic/effects"
 import { HeroItem, HeroStagger, HeroVisual } from "./landing-hero"
-import { Parallax, ScaleOnScroll, ScrollHeader, ScrollRevealText, ScrollStem, StepsLine } from "@/components/magic/scroll"
+import { Parallax, ScaleOnScroll, ScrollHeader, ScrollRevealText } from "@/components/magic/scroll"
+import { FeatureScroller } from "./feature-scroller"
 import { DemoVideo } from "./landing-video"
 import { PLANS, waLink } from "@/lib/plans"
 import {
@@ -335,15 +336,12 @@ export default function Home() {
         {/* Hero: entrada em cascata, painel com profundidade, pétalas caindo bem de leve. */}
         <section className="relative isolate overflow-hidden">
           <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[38rem] bg-[radial-gradient(ellipse_at_top,rgba(244,114,182,0.14),transparent_68%)]" />
-          <div className="hero-grid pointer-events-none absolute inset-0 -z-10" aria-hidden />
-          <Petals count={16} className="-z-10" />
           <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-20 pt-12 sm:px-6 sm:pb-24 sm:pt-16 lg:grid-cols-[1.02fr_0.98fr] lg:gap-14 lg:pb-28 lg:pt-20">
             <HeroStagger>
               <HeroItem>
                 <p className="relative inline-flex items-center gap-1.5 overflow-hidden rounded-full bg-white/80 px-3 py-1.5 text-[11px] font-medium ring-1 ring-brand-100 sm:text-xs">
                   <Sparkles className="h-3.5 w-3.5 text-brand-600" aria-hidden="true" />
-                  <GradientText className="font-semibold">Feito para floriculturas brasileiras</GradientText>
-                  <span className="badge-shine pointer-events-none absolute inset-0" aria-hidden />
+                  <span className="font-semibold text-brand-700">Feito para floriculturas brasileiras</span>
                 </p>
               </HeroItem>
 
@@ -353,9 +351,8 @@ export default function Home() {
 
               <HeroItem>
                 <p className="mt-5 max-w-xl text-base leading-relaxed text-stone-600 sm:text-lg">
-                  O Florescer organiza pedidos, entregas e estoque com validade,
-                  monta sua lista de compras e coloca seu catálogo numa vitrine
-                  online que manda o pedido direto para o seu WhatsApp.
+                  Pedidos, entregas e estoque com validade num só lugar, e uma
+                  vitrine online que manda o pedido direto para o seu WhatsApp.
                 </p>
               </HeroItem>
 
@@ -375,23 +372,12 @@ export default function Home() {
               </HeroItem>
 
               <HeroItem>
-                <p className="mt-3 text-sm text-stone-600">
-                  Planos a partir de <strong className="font-semibold text-stone-900">R$ 97/mês</strong> · garantia de 7 dias · sem fidelidade
+                <p className="mt-4 text-sm text-stone-500">
+                  A partir de <strong className="font-semibold text-stone-900">R$ 97/mês</strong> · sem fidelidade · suporte humano no WhatsApp
                 </p>
               </HeroItem>
 
-              <HeroItem>
-                <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2.5 text-xs text-stone-600 sm:mt-8 sm:text-sm">
-                  {["Sem instalar nada", "Funciona no celular", "Sem fidelidade", "Suporte humano no WhatsApp"].map((item) => (
-                    <li key={item} className="flex items-center gap-1.5">
-                      <span className="grid h-5 w-5 place-items-center rounded-full bg-brand-50">
-                        <Check className="h-3.5 w-3.5 text-brand-600" aria-hidden="true" />
-                      </span>
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </HeroItem>
+
             </HeroStagger>
 
             <div className="min-w-0">
@@ -401,13 +387,14 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Faixa com tudo o que o sistema faz, rolando devagar */}
-          <div className="border-y border-white/70 bg-white/40 py-4 backdrop-blur">
-            <Marquee duration={45}>
+          {/* Faixa discreta com o que o sistema faz */}
+          <div className="py-6">
+            <Marquee duration={60}>
               {MARQUEE.map(({ icon: Icon, label }) => (
-                <span key={label} className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-white/80 bg-white/70 px-4 py-2 text-sm font-medium text-stone-700 shadow-sm">
-                  <Icon className="h-4 w-4 text-brand-600" aria-hidden="true" />
+                <span key={label} className="inline-flex items-center gap-2 whitespace-nowrap px-5 text-sm text-stone-500">
+                  <Icon className="h-4 w-4 text-brand-400" strokeWidth={1.75} aria-hidden="true" />
                   {label}
+                  <span className="ml-5 h-1 w-1 rounded-full bg-brand-200" aria-hidden="true" />
                 </span>
               ))}
             </Marquee>
@@ -460,54 +447,18 @@ export default function Home() {
               text="Pensado para o balcão, para o ateliê e para quem compra na CEASA de madrugada."
             />
 
-            <ScrollStem marks={FEATURES.length}>
-            <div className="mt-12 space-y-16 sm:mt-16 sm:space-y-24">
-              {FEATURES.map((feature, index) => {
-                const Icon = feature.icon
-                const reverse = index % 2 === 1
-
-                return (
-                  <div
-                    key={feature.title}
-                    className={`grid min-w-0 items-center gap-8 lg:grid-cols-2 lg:gap-12 ${
-                      reverse ? "lg:[&>*:first-child]:order-2" : ""
-                    }`}
-                  >
-                    <div data-aos="soft-up" data-aos-delay="30">
-                      <p className="flex items-center gap-2 text-sm font-semibold text-brand-600">
-                        <Icon className="h-4 w-4" aria-hidden="true" />
-                        {feature.eyebrow}
-                      </p>
-                      <h3 className="mt-2 text-2xl font-semibold leading-tight tracking-tight text-stone-900 sm:text-3xl">
-                        {feature.title}
-                      </h3>
-                      <p className="mt-3 text-sm leading-relaxed text-stone-600 sm:text-base">
-                        {feature.text}
-                      </p>
-                      <ul className="mt-5 space-y-2.5">
-                        {feature.bullets.map((bullet) => (
-                          <li
-                            key={bullet}
-                            className="flex items-start gap-2 text-sm leading-relaxed text-stone-700"
-                          >
-                            <Check
-                              className="mt-0.5 h-4 w-4 shrink-0 text-brand-600"
-                              aria-hidden="true"
-                            />
-                            {bullet}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <div data-aos={reverse ? "soft-left" : "soft-right"} data-aos-delay="120" className="relative min-w-0">
-                      <TiltCard max={4}>{feature.mock}</TiltCard>
-                    </div>
-                  </div>
-                )
-              })}
+            <div className="mt-10 sm:mt-14">
+              <FeatureScroller
+                items={FEATURES.map((f) => ({
+                  eyebrow: f.eyebrow,
+                  title: f.title,
+                  text: f.text,
+                  bullets: f.bullets,
+                  icon: <f.icon className="h-4 w-4" aria-hidden="true" />,
+                  mock: f.mock,
+                }))}
+              />
             </div>
-            </ScrollStem>
 
             {/* Recursos complementares */}
             <div className="mt-16 grid gap-3 sm:mt-24 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
@@ -582,7 +533,6 @@ export default function Home() {
             />
 
             <ol className="relative mt-10 grid gap-3 sm:mt-14 sm:gap-5 md:grid-cols-3">
-              <StepsLine />
               {STEPS.map(({ icon: Icon, title, text }, index) => (
                 <li
                   key={title}
@@ -680,6 +630,7 @@ export default function Home() {
                       planName={plan.name}
                       price={plan.price}
                       checkoutUrl={plan.checkoutUrl}
+                      features={plan.features}
                       className={`mt-8 inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition duration-200 active:scale-[0.98] ${
                       plan.highlight
                         ? "btn-primary"
