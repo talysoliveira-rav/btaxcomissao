@@ -40,7 +40,7 @@ export function ravoperoPayload(lead: RavoperoLead) {
     name: lead.name,
     email: lead.email,
     ...(lead.phone ? { phone: lead.phone } : {}),
-    ...(lead.value != null ? { value: lead.value } : {}),
+    ...(lead.value != null ? { value: lead.value, estimated_value: lead.value } : {}),
     ...(lead.notes ? { notes: lead.notes } : {}),
     ...(a.utm_source ? { utm_source: a.utm_source } : {}),
     ...(a.utm_medium ? { utm_medium: a.utm_medium } : {}),
