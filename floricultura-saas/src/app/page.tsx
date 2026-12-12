@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import type { ReactNode } from "react"
 import Link from "next/link"
 import { LandingTracking, MetaPixel, TrackedLink } from "@/components/meta-pixel"
+import { CheckoutButton } from "@/components/checkout-button"
 import {
   ArrowRight,
   CalendarHeart,
@@ -673,10 +674,25 @@ export default function Home() {
                     ))}
                   </ul>
 
+                  {plan.checkoutUrl ? (
+                    <CheckoutButton
+                      plan={plan.key}
+                      planName={plan.name}
+                      price={plan.price}
+                      checkoutUrl={plan.checkoutUrl}
+                      className={`mt-8 inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition duration-200 active:scale-[0.98] ${
+                      plan.highlight
+                        ? "btn-primary"
+                        : "border border-stone-200 bg-white text-stone-800 hover:border-brand-200 hover:text-brand-700"
+                    }`}
+                    >
+                      {`Assinar o ${plan.name}`}
+                    </CheckoutButton>
+                  ) : (
                   <TrackedLink
-                    event={plan.checkoutUrl ? "InitiateCheckout" : "Contact"}
+                    event="Contact"
                     params={plan.price != null ? { content_name: plan.name, value: plan.price, currency: "BRL" } : { content_name: plan.name }}
-                    href={plan.checkoutUrl ?? waLink(
+                    href={waLink(
                       plan.price != null
                         ? `Olá! Tenho interesse no plano ${plan.name} do Florescer.`
                         : `Olá! Quero falar com um especialista sobre o plano ${plan.name} do Florescer.`
@@ -689,13 +705,10 @@ export default function Home() {
                         : "border border-stone-200 bg-white text-stone-800 hover:border-brand-200 hover:text-brand-700"
                     }`}
                   >
-                    {!plan.checkoutUrl && <WhatsIcon />}
-                    {plan.checkoutUrl
-                      ? `Assinar o ${plan.name}`
-                      : plan.price != null
-                        ? `Quero o ${plan.name}`
-                        : "Falar com um especialista"}
+                    <WhatsIcon />
+                    {plan.price != null ? `Quero o ${plan.name}` : "Falar com um especialista"}
                   </TrackedLink>
+                  )}
                   {plan.checkoutUrl && (
                     <a
                       href={waLink(`Olá! Tenho uma dúvida sobre o plano ${plan.name} do Florescer.`)}

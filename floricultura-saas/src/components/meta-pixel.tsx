@@ -45,9 +45,15 @@ function ensurePixel() {
   n("init", META_PIXEL_ID);
 }
 
-export function track(event: string, params?: Record<string, unknown>) {
+export function track(event: string, params?: Record<string, unknown>, eventID?: string) {
   ensurePixel();
-  window.fbq?.("track", event, params);
+  if (eventID) window.fbq?.("track", event, params, { eventID });
+  else window.fbq?.("track", event, params);
+}
+
+/** Cookie _fbp do Pixel (melhora o casamento da API de Conversões). */
+export function fbpCookie(): string | undefined {
+  return document.cookie.match(/(?:^|; )_fbp=([^;]+)/)?.[1];
 }
 
 /** Carrega o Pixel e envia PageView. Com `event`, envia também esse evento ao abrir a página. */
