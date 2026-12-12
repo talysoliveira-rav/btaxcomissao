@@ -1,6 +1,29 @@
 "use client";
 
 import { useEffect } from "react";
+import { attributionFromUrl, originLabel, type Attribution } from "@/lib/attribution";
+
+const ATTR_KEY = "florescer_origem";
+
+/** Origem guardada da última visita que chegou com UTM/fbclid (vale 30 dias). */
+export function storedAttribution(): Attribution | null {
+  try {
+    const a = JSON.parse(localStorage.getItem(ATTR_KEY) ?? "null") as Attribution | null;
+    if (a?.at && Date.now() - Date.parse(a.at) > 30 * 864e5) return null;
+    return a;
+  } catch {
+    return null;
+  }
+}
+
+function saveAttribution() {
+  try {
+    const a = attributionFromUrl(window.location.href);
+    if (a) localStorage.setItem(ATTR_KEY, JSON.stringify(a));
+  } catch {
+    /* navegador sem localStorage */
+  }
+}
 
 /** Pixel da Meta (conjunto de dados "Florescer Site"). */
 export const META_PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID ?? "29935513812732823";
@@ -48,9 +71,21 @@ export function TrackedLink({ event, params, ...props }: React.AnchorHTMLAttribu
  */
 export function LandingTracking() {
   useEffect(() => {
+    saveAttribution();
     const onClick = (e: MouseEvent) => {
-      const a = (e.target as Element | null)?.closest?.("a[href*='wa.me']");
+      const a = (e.target as Element | null)?.closest?.("a[href*='wa.me']") as HTMLAnchorElement | null;
       if (!a) return;
+      // Leva a origem do anúncio para a conversa, para lançar o lead no CRM com a origem certa.
+      const origin = originLabel(storedAttribution());
+      if (origin !== "direto" && !a.href.includes("ref%3A")) {
+        try {
+          const url = new URL(a.href);
+          url.searchParams.set("text", `${url.searchParams.get("text") ?? ""} (ref: ${origin})`.trim());
+          a.href = url.toString();
+        } catch {
+          /* link fora do padrão: segue sem a origem */
+        }
+      }
       const section = a.closest("section[id], header, footer");
       track("Contact", { content_name: section?.id || section?.tagName.toLowerCase() || "pagina" });
     };

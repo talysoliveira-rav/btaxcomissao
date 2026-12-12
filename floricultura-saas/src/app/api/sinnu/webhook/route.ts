@@ -3,6 +3,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { planFromAmount, verifySinnuSignature, type SinnuEvent } from "@/lib/sinnu";
 import { siteUrl } from "@/lib/site";
 import { PLANS } from "@/lib/plans";
+import { createRavoperoLead } from "@/lib/ravopero";
+import { sendCapiEvent } from "@/lib/meta-capi";
+import type { Attribution } from "@/lib/attribution";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -40,10 +43,13 @@ export async function POST(request: Request) {
   if (event.test) return NextResponse.json({ ok: true, test: true });
 
   const db = createAdminClient();
-  const { error: logError } = await db
+  const { data: logged, error: logError } = await db
     .from("payment_events")
-    .upsert({ transaction_id: event.data.id, type: event.type, payload: event }, { onConflict: "transaction_id,type", ignoreDuplicates: true });
+    .upsert({ transaction_id: event.data.id, type: event.type, payload: event }, { onConflict: "transaction_id,type", ignoreDuplicates: true })
+    .select("transaction_id");
   if (logError) return NextResponse.json({ error: "falha ao gravar" }, { status: 500 });
+  // Reenvio do mesmo evento pela Sinnu: não repete CRM nem Meta.
+  const firstDelivery = (logged?.length ?? 0) > 0;
 
   const status = STATUS[event.type];
   const email = event.data.customer?.email?.trim().toLowerCase();
@@ -83,5 +89,50 @@ export async function POST(request: Request) {
     await db.from("subscriptions").update({ invited_at: new Date().toISOString(), user_id: data?.user?.id ?? null }).eq("id", subId!);
   }
 
+  if (status === "active" && firstDelivery) await notifySale(db, event, email, amount);
+
   return NextResponse.json({ ok: true });
+}
+
+/**
+ * Venda aprovada: cria o Assinante no RavOpero e envia a compra à Meta (API de Conversões).
+ * Usa a origem gravada quando o cliente passou pelo formulário antes do checkout.
+ * Nunca derruba o webhook.
+ */
+async function notifySale(db: ReturnType<typeof createAdminClient>, event: SinnuEvent, email: string, amount: number) {
+  try {
+    const { data: lead } = await db
+      .from("lead_attribution")
+      .select("name, phone, attribution, fbp, ip, user_agent")
+      .ilike("email", email)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    const attribution = (lead?.attribution ?? null) as Attribution | null;
+    const name = event.data.customer?.name || lead?.name || email;
+    const plan = planFromAmount(amount, PLANS);
+    await Promise.all([
+      createRavoperoLead({
+        name,
+        email,
+        phone: lead?.phone ?? null,
+        stage: "assinante",
+        title: `${name} · Assinante ${plan}`,
+        value: amount,
+        attribution,
+        notes: `Pagamento aprovado na Sinnu (transação ${event.data.id}).`,
+        customFields: { plano: plan, transacao_sinnu: event.data.id },
+      }),
+      sendCapiEvent({
+        name: "Purchase",
+        eventId: `sinnu-${event.data.id}`,
+        sourceUrl: `${await siteUrl()}/bem-vindo`,
+        user: { email, name, phone: lead?.phone, fbc: attribution?.fbc, fbp: lead?.fbp, ip: lead?.ip, ua: lead?.user_agent },
+        value: amount,
+        contentName: plan,
+      }),
+    ]);
+  } catch (e) {
+    console.error("webhook: falha ao avisar CRM/Meta", e instanceof Error ? e.message : e);
+  }
 }

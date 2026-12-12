@@ -36,7 +36,8 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
 
   return (
     <div className="text-center">
-      <MetaPixel event={plan ? "Purchase" : undefined} params={plan ? { value: plan.price, currency: "BRL", content_name: plan.name } : undefined} />
+      {/* Com a API de Conversões ativa, a compra vai à Meta pelo webhook (dado real da Sinnu); aqui só o PageView. */}
+      <MetaPixel event={plan && !process.env.META_CAPI_TOKEN ? "Purchase" : undefined} params={plan ? { value: plan.price, currency: "BRL", content_name: plan.name } : undefined} />
       <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-[image:var(--rose-gradient)] text-[#fff] shadow-[0_12px_30px_-10px_rgb(219_39_119/0.6)]">
         <PartyPopper className="h-7 w-7" aria-hidden />
       </div>
