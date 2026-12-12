@@ -55,22 +55,22 @@ export function CheckoutButton({ plan, planName, price, checkoutUrl, features = 
     <>
       <button type="button" onClick={() => setOpen(true)} className={className}>{children}</button>
       <CheckoutOverlay open={open} onClose={() => !sending && setOpen(false)}>
-        <div className="grid min-h-full lg:grid-cols-[1.15fr_0.85fr]">
+        <div className="grid min-h-full lg:h-dvh lg:grid-cols-[1.15fr_0.85fr] lg:overflow-hidden">
           {/* Lado esquerdo: o que a pessoa leva */}
-          <section className="relative hidden overflow-hidden bg-[radial-gradient(70%_60%_at_20%_10%,#fde7f1,transparent_60%),radial-gradient(60%_60%_at_100%_100%,#f3e8ff,transparent_60%)] px-10 py-12 lg:flex lg:flex-col lg:justify-center xl:px-16">
+          <section className="relative hidden overflow-hidden bg-[radial-gradient(70%_60%_at_20%_10%,#fde7f1,transparent_60%),radial-gradient(60%_60%_at_100%_100%,#f3e8ff,transparent_60%)] px-10 py-12 lg:flex lg:flex-col lg:justify-center lg:py-8 xl:px-16">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-600">Plano {planName}</p>
-            <h2 className="mt-2 max-w-lg text-3xl font-semibold leading-tight tracking-tight text-stone-900 xl:text-4xl">
+            <h2 className="mt-2 max-w-lg text-2xl font-semibold leading-tight tracking-tight text-stone-900 xl:text-3xl">
               Sua floricultura organizada a partir de hoje
             </h2>
-            <div className="mt-7 overflow-hidden rounded-2xl border border-white/80 bg-white/70 p-1.5 shadow-[0_30px_70px_-35px_rgb(157_23_77/0.5)]">
+            <div className="mt-5 w-full max-w-[min(100%,calc((100dvh-19rem)*5/3))] overflow-hidden rounded-2xl border border-white/80 bg-white/70 p-1.5 shadow-[0_30px_70px_-35px_rgb(157_23_77/0.5)]">
               <div className="aspect-[5/3] overflow-hidden rounded-xl">
                 {open && <CheckoutVideo />}
               </div>
             </div>
             {features.length > 0 && (
-              <ul className="mt-7 grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
+              <ul className="mt-5 grid gap-x-6 gap-y-1.5 sm:grid-cols-2">
                 {features.map((f) => (
-                  <li key={f} className="flex items-start gap-2 text-sm leading-relaxed text-stone-700">
+                  <li key={f} className="flex items-start gap-2 text-[13px] leading-snug text-stone-700">
                     <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden /> {f}
                   </li>
                 ))}
@@ -79,13 +79,13 @@ export function CheckoutButton({ plan, planName, price, checkoutUrl, features = 
           </section>
 
           {/* Lado direito: formulário */}
-          <section className="flex flex-col justify-center bg-white px-5 py-10 sm:px-10 lg:px-12">
+          <section className="flex flex-col justify-center bg-white px-5 py-10 sm:px-10 lg:overflow-y-auto lg:px-12 lg:py-6">
             <form onSubmit={submit} className="mx-auto w-full max-w-sm">
               <div className="flex items-center gap-2">
                 <LogoMark className="h-7 w-7" />
                 <span className="font-semibold text-stone-900">Florescer</span>
               </div>
-              <h3 id="checkout-title" className="mt-6 text-2xl font-semibold tracking-tight text-stone-900">Assinar o {planName}</h3>
+              <h3 id="checkout-title" className="mt-5 text-2xl font-semibold tracking-tight text-stone-900">Assinar o {planName}</h3>
               {price != null && (
                 <p className="mt-2 flex items-end gap-1">
                   <span className="text-3xl font-semibold tracking-tight text-stone-900">{new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 }).format(price)}</span>
@@ -103,7 +103,7 @@ export function CheckoutButton({ plan, planName, price, checkoutUrl, features = 
                 </ul>
               )}
 
-              <div className="mt-6 space-y-4">
+              <div className="mt-5 space-y-3.5">
                 <label className="block text-sm font-medium text-stone-700">Seu nome
                   <input name="name" required minLength={2} maxLength={80} autoComplete="name" autoFocus className={`mt-1.5 ${input}`} />
                 </label>

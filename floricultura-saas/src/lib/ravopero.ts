@@ -55,22 +55,57 @@ export function ravoperoPayload(lead: RavoperoLead) {
   };
 }
 
-/** Cria o lead no RavOpero. Nunca lança erro: devolve ok=false para quem chamou registrar. */
+/** Grava uma linha em integration_logs (nunca derruba o fluxo). */
+async function logIntegration(row: Record<string, unknown>) {
+  try {
+    const { createAdminClient } = await import("./supabase/admin");
+    await createAdminClient().from("integration_logs").insert({ provider: "ravopero", ...row });
+  } catch (e) {
+    console.error("ravopero: falha ao gravar log", e instanceof Error ? e.message : e);
+  }
+}
+
+/** Cria o lead no RavOpero e registra o resultado no painel de integrações. Nunca lança erro. */
 export async function createRavoperoLead(lead: RavoperoLead): Promise<{ ok: boolean; skipped?: boolean; status?: number; dealId?: string }> {
   const key = process.env.RAVOPERO_API_KEY;
-  if (!key) return { ok: false, skipped: true };
+  const payload = ravoperoPayload(lead);
+  const base = {
+    event: `lead_${lead.stage}`,
+    lead_name: lead.name,
+    lead_email: lead.email,
+    lead_phone: lead.phone ?? null,
+    plan: typeof lead.customFields?.plano === "string" ? lead.customFields.plano : null,
+    request: payload,
+  };
+  if (!key) {
+    await logIntegration({ ...base, status: "skipped", error: "RAVOPERO_API_KEY não configurada" });
+    return { ok: false, skipped: true };
+  }
+  const t0 = Date.now();
   try {
     const res = await fetch(`${BASE}/leads`, {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify(ravoperoPayload(lead)),
+      body: JSON.stringify(payload),
       signal: AbortSignal.timeout(8000),
     });
-    const body = (await res.json().catch(() => null)) as { data?: { dealId?: string } } | null;
-    if (!res.ok) console.error("ravopero: falha ao criar lead", res.status, JSON.stringify(body)?.slice(0, 300));
-    return { ok: res.ok, status: res.status, dealId: body?.data?.dealId };
+    const body = (await res.json().catch(() => null)) as { ok?: boolean; error?: string; message?: string; data?: { dealId?: string } } | null;
+    const ok = res.ok && body?.ok !== false;
+    if (!ok) console.error("ravopero: falha ao criar lead", res.status, JSON.stringify(body)?.slice(0, 300));
+    await logIntegration({
+      ...base,
+      status: ok ? "success" : "error",
+      http_status: res.status,
+      external_id: body?.data?.dealId ?? null,
+      duration_ms: Date.now() - t0,
+      error: ok ? null : [body?.error, body?.message].filter(Boolean).join(": ") || `HTTP ${res.status}`,
+      response: body,
+    });
+    return { ok, status: res.status, dealId: body?.data?.dealId };
   } catch (e) {
-    console.error("ravopero: erro de rede", e instanceof Error ? e.message : e);
+    const msg = e instanceof Error ? e.message : String(e);
+    console.error("ravopero: erro de rede", msg);
+    await logIntegration({ ...base, status: "error", duration_ms: Date.now() - t0, error: `Sem resposta: ${msg}` });
     return { ok: false };
   }
 }

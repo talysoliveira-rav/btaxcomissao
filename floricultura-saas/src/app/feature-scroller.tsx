@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from "motion/react";
+import { motion, useReducedMotion, useScroll, useSpring } from "motion/react";
 import { Check } from "lucide-react";
 
 export type FeatureItem = { eyebrow: string; title: string; text: string; bullets: string[]; icon: ReactNode; mock: ReactNode };
@@ -73,30 +73,34 @@ export function FeatureScroller({ items }: { items: FeatureItem[] }) {
       {/* tela fixa (computador) */}
       <div className="hidden lg:block">
         <div className="sticky top-[12vh] flex h-[76vh] items-center">
-          <div className="relative w-full">
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={active}
-                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 28, scale: 0.97, filter: "blur(8px)" }}
-                animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
-                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -20, scale: 0.98, filter: "blur(6px)" }}
-                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              >
-                {items[active]?.mock}
-              </motion.div>
-            </AnimatePresence>
-            {/* indicador das etapas */}
-            <div className="mt-6 flex justify-center gap-2">
-              {items.map((f, i) => (
-                <button
+          {/* todas as telas empilhadas no mesmo lugar: a ativa entra, as outras saem na direção da rolagem */}
+          <div className="grid w-full [perspective:1400px]">
+            {items.map((f, i) => {
+              const d = i - active;
+              return (
+                <motion.div
                   key={f.title}
-                  type="button"
-                  aria-label={`Ir para ${f.eyebrow}`}
-                  onClick={() => refs.current[i]?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" })}
-                  className={`h-1.5 rounded-full transition-all duration-300 ${active === i ? "w-8 bg-brand-500" : "w-3 bg-brand-200 hover:bg-brand-300"}`}
-                />
-              ))}
-            </div>
+                  aria-hidden={d !== 0}
+                  className="col-start-1 row-start-1"
+                  initial={false}
+                  animate={
+                    reduce
+                      ? { opacity: d === 0 ? 1 : 0 }
+                      : {
+                          opacity: d === 0 ? 1 : 0,
+                          y: d === 0 ? 0 : d > 0 ? 60 : -60,
+                          scale: d === 0 ? 1 : 0.94,
+                          rotateX: d === 0 ? 0 : d > 0 ? -8 : 8,
+                          filter: d === 0 ? "blur(0px)" : "blur(6px)",
+                        }
+                  }
+                  transition={{ type: "spring", stiffness: 120, damping: 22, mass: 0.9 }}
+                  style={{ pointerEvents: d === 0 ? "auto" : "none", transformOrigin: "center" }}
+                >
+                  {f.mock}
+                </motion.div>
+              );
+            })}
           </div>
         </div>
       </div>

@@ -7,12 +7,14 @@ import { Logo } from "@/components/logo";
 import { BottomTabs, MobileDrawer, Sidebar, ThemeToggle } from "@/components/nav";
 import { OrgSwitcher } from "@/components/org-switcher";
 import { signOut } from "@/app/(auth)/actions";
+import { isPlatformAdmin } from "@/lib/platform-admin";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ctx = await getOrgContext();
   const jar = await cookies();
   const collapsed = jar.get("flora_sidebar")?.value === "collapsed";
   const theme = jar.get("flora_theme")?.value === "dark" ? "dark" : "light";
+  const admin = await isPlatformAdmin();
   const badges = { "/app/estoque": await perishAlertCount(ctx.org.id) };
 
   const account = (
@@ -22,7 +24,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </span>
       <div className="min-w-0 flex-1">
         <p className="truncate" title={ctx.userEmail}>{ctx.userEmail}</p>
-        <form action={signOut}>
+        {admin && <Link href="/app/integracoes" className="mr-3 inline-flex font-medium text-brand-700 hover:underline">Integrações</Link>}
+        <form action={signOut} className="inline">
           <button className="inline-flex items-center gap-1 font-medium text-stone-700 transition hover:text-brand-700">
             <LogOut className="h-3.5 w-3.5" aria-hidden /> Sair
           </button>
