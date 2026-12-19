@@ -24,6 +24,22 @@ export function SupplyFields({ s, categories }: { s?: Supply; categories: { id: 
       <Field label="Vendido em múltiplos de" hint="Ex.: 20 se vem em maço de 20. Avulso = 1.">
         <Input name="purchase_multiple" mask="decimal" defaultValue={s?.purchase_multiple ?? 1} />
       </Field>
+      <fieldset className="col-span-2 mt-1 grid grid-cols-2 gap-3 rounded-xl border border-brand-100 bg-brand-50/40 p-3">
+        <legend className="px-1 text-xs font-semibold text-brand-700">Montador de buquê da vitrine</legend>
+        <label className="col-span-2 flex min-h-11 items-center gap-2 text-sm text-stone-700">
+          <input type="checkbox" name="in_builder" defaultChecked={s?.in_builder ?? false} className="h-5 w-5 accent-brand-600" />
+          Aparece no montador para o cliente escolher
+        </label>
+        <Field label="Tipo">
+          <Select name="builder_kind" defaultValue={s?.builder_kind ?? "flor"}>
+            <option value="flor">Flor</option>
+            <option value="folhagem">Folhagem</option>
+          </Select>
+        </Field>
+        <Field label="Preço de venda por haste (R$)" hint="O cliente vê este valor.">
+          <Input name="sale_price" mask="money" defaultValue={s?.sale_price ?? ""} />
+        </Field>
+      </fieldset>
     </div>
   );
 }

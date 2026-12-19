@@ -18,6 +18,13 @@ function supplyRow(fd: FormData) {
     cost: money(fd, "cost"),
     shelf_life_days: shelf ? Math.min(365, Number(shelf)) : null,
     purchase_multiple: Math.max(0.01, decimal(fd, "purchase_multiple", 1, { min: 0, max: 1e5 }) || 1),
+    in_builder: bool(fd, "in_builder"),
+    builder_kind: (() => {
+      const k = str(fd, "builder_kind", 10);
+      if (k && k !== "flor" && k !== "folhagem") throw new FieldError("Tipo inválido no montador.");
+      return k;
+    })(),
+    sale_price: str(fd, "sale_price") ? money(fd, "sale_price") : null,
   };
 }
 
@@ -146,4 +153,22 @@ export async function receiveMany(items: { supply_id: string; quantity: number; 
   }
   revalidatePath("/app", "layout");
   return { count };
+}
+
+/** Foto recortada do insumo para o montador (variação 0 = frente, 1 = esquerda, 2 = direita). */
+export async function saveSupplyPhoto(supplyId: string, variant: number, url: string | null): Promise<{ error?: string }> {
+  const { org } = await getOrgContext();
+  if (!/^[0-9a-f-]{36}$/i.test(supplyId) || ![0, 1, 2].includes(variant)) return { error: "Dados inválidos." };
+  const supabase = await createClient();
+  if (url === null) {
+    await supabase.from("supply_photos").delete().eq("supply_id", supplyId).eq("variant", variant).eq("org_id", org.id);
+  } else {
+    // só aceita arquivo enviado para a pasta desta floricultura
+    const prefix = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/store/${org.id}/montador/`;
+    if (!url.startsWith(prefix) || url.includes("..") || url.length > 500) return { error: "Foto inválida." };
+    const { error } = await supabase.from("supply_photos").upsert({ org_id: org.id, supply_id: supplyId, variant, url }, { onConflict: "supply_id,variant" });
+    if (error) return { error: "Não foi possível salvar a foto." };
+  }
+  revalidatePath(`/app/estoque/${supplyId}`);
+  return {};
 }

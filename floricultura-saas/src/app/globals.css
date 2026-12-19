@@ -323,3 +323,6 @@ body {
 }
 @keyframes badge-shine { 0% { transform: translateX(-120%); } 35%, 100% { transform: translateX(120%); } }
 @media (prefers-reduced-motion: reduce) { .badge-shine { animation: none; display: none; } }
+
+/* Fundo quadriculado para mostrar transparência das fotos recortadas */
+.checker { background-color: #fff; background-image: linear-gradient(45deg, #f1eeee 25%, transparent 25%), linear-gradient(-45deg, #f1eeee 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #f1eeee 75%), linear-gradient(-45deg, transparent 75%, #f1eeee 75%); background-size: 16px 16px; background-position: 0 0, 0 8px, 8px -8px, -8px 0; }

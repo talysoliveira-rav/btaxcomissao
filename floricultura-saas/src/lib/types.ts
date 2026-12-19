@@ -95,6 +95,9 @@ export type Supply = {
   shelf_life_days: number | null;
   purchase_multiple: number;
   active: boolean;
+  in_builder?: boolean;
+  builder_kind?: "flor" | "folhagem" | null;
+  sale_price?: number | null;
   supply_categories?: { name: string } | null;
 };
 

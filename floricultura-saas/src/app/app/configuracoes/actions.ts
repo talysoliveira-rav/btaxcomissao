@@ -1,4 +1,5 @@
 "use server";
+import { parseConfig } from "@/lib/bouquet";
 import { run, type ActionResult } from "@/lib/action";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
@@ -150,5 +151,30 @@ export async function updateStorefront(_: StorefrontState, fd: FormData): Promis
   revalidatePath("/app", "layout");
   revalidatePath(`/loja/${ctx.org.slug}`, "layout");
   revalidatePath(`/loja/${slug}`, "layout");
+  return { ok: true };
+}
+
+export type BuilderState = { error?: string; ok?: boolean };
+
+/** Configuração do montador de buquê (só administradores). Valores passam por parseConfig no servidor. */
+export async function updateBuilderConfig(_: BuilderState, fd: FormData): Promise<BuilderState> {
+  let ctx;
+  try {
+    ctx = await requireAdmin();
+  } catch {
+    return { error: "Somente administradores podem alterar o montador." };
+  }
+  let raw: unknown;
+  try {
+    raw = JSON.parse(String(fd.get("config") ?? "{}"));
+  } catch {
+    return { error: "Dados inválidos." };
+  }
+  const cfg = parseConfig(raw);
+  const supabase = await createClient();
+  const { error } = await supabase.from("organizations").update({ builder_config: cfg }).eq("id", ctx.org.id);
+  if (error) return { error: "Não foi possível salvar." };
+  revalidatePath("/app/configuracoes");
+  revalidatePath(`/loja/${ctx.org.slug}`, "layout");
   return { ok: true };
 }

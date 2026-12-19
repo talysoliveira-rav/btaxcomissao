@@ -1,6 +1,8 @@
 import Link from "next/link";
 import QRCode from "qrcode";
-import { Bike, Download, Globe, QrCode, Store, Tag, Users } from "lucide-react";
+import { Bike, Download, Flower2, Globe, QrCode, Store, Tag, Users } from "lucide-react";
+import { BuilderForm } from "./builder-form";
+import { parseConfig } from "@/lib/bouquet";
 import { ShareLink } from "@/components/share-link";
 import { siteUrl, storePath } from "@/lib/site";
 import { StorefrontForm } from "./storefront-form";
@@ -37,6 +39,18 @@ export default async function SettingsPage() {
   return (
     <>
       <PageHeader title="Configurações" actions={<Link href="/redefinir-senha" className="text-sm font-medium text-brand-700 hover:underline">Alterar minha senha</Link>} />
+
+      {isAdmin && (
+        <section id="montador" className="mb-6 scroll-mt-6">
+          <Card icon={Flower2} title="Montador de buquê">
+            <p className="mb-4 text-sm text-stone-600">
+              O cliente monta o buquê na vitrine com as flores do seu estoque e pede pelo WhatsApp. Marque no cadastro de cada
+              insumo se ele aparece no montador, o tipo e o preço por haste.
+            </p>
+            <BuilderForm initial={parseConfig((org as unknown as { builder_config?: unknown }).builder_config)} slug={org.slug} storefront={!!org.storefront_enabled} />
+          </Card>
+        </section>
+      )}
 
       <section id="vitrine" className="mb-6 grid scroll-mt-6 gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2" icon={Globe} title="Vitrine online">

@@ -11,6 +11,7 @@ import type { StockMovementType, Supply } from "@/lib/types";
 import { adjustSupply, deleteSupply, discardBatch, receiveSupply, updateSupply } from "../actions";
 import { SupplyFields } from "../supply-fields";
 import { MultipleQuantity } from "../multiple-quantity";
+import { BuilderPhotos } from "../builder-photos";
 import { Form } from "@/components/form";
 
 export const metadata = { title: "Insumo" };
@@ -19,13 +20,14 @@ export default async function SupplyPage({ params }: { params: Promise<{ id: str
   const { id } = await params;
   const { org } = await getOrgContext();
   const supabase = await createClient();
-  const [{ data: supply }, { data: cats }, { data: batches }, { data: moves }, { data: usedIn }, { data: suppliers }] = await Promise.all([
+  const [{ data: supply }, { data: cats }, { data: batches }, { data: moves }, { data: usedIn }, { data: suppliers }, { data: photoRows }] = await Promise.all([
     supabase.from("supplies").select("*").eq("id", id).eq("org_id", org.id).maybeSingle(),
     supabase.from("supply_categories").select("id, name").eq("org_id", org.id).order("name"),
     supabase.from("supply_batches").select("*").eq("supply_id", id).gt("remaining", 0).order("expires_at", { nullsFirst: false }),
     supabase.from("stock_movements").select("*").eq("supply_id", id).order("created_at", { ascending: false }).limit(50),
     supabase.from("product_components").select("quantity, products(id, name)").eq("supply_id", id),
     supabase.from("supply_batches").select("supply_id, supplier, created_at").eq("org_id", org.id).not("supplier", "is", null).order("created_at", { ascending: false }).limit(300),
+    supabase.from("supply_photos").select("variant, url").eq("supply_id", id),
   ]);
   if (!supply) notFound();
   const s = supply as Supply;
@@ -139,6 +141,11 @@ export default async function SupplyPage({ params }: { params: Promise<{ id: str
         </div>
 
         <div className="space-y-6">
+          {s.in_builder && (
+            <Card title="Fotos do montador">
+              <BuilderPhotos orgId={org.id} supplyId={s.id} photos={[0, 1, 2].map((v) => (photoRows ?? []).find((p: { variant: number }) => p.variant === v)?.url ?? null)} />
+            </Card>
+          )}
           <Card title="Usado em">
             {(usedIn ?? []).length === 0 ? <p className="text-sm text-stone-400">Não está em nenhuma ficha técnica.</p> : (
               <ul className="space-y-1 text-sm">
