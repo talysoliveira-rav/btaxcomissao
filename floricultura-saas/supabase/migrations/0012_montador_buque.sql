@@ -323,3 +323,25 @@ begin
 end $$;
 
 grant execute on function public.public_builder(text), public.public_bouquet(text), public.submit_bouquet(text, jsonb) to anon, authenticated;
+
+-- Vitrine: avisa se o montador está ligado (para mostrar o botão "Monte seu buquê")
+create or replace function public.public_store(p_slug text)
+returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    'store', jsonb_build_object(
+      'id', o.id, 'name', o.name, 'slug', o.slug, 'tagline', o.tagline,
+      'description', o.store_description, 'whatsapp', coalesce(o.whatsapp, o.phone),
+      'instagram', o.instagram, 'opening_hours', o.opening_hours, 'delivery_area', o.delivery_area,
+      'business_hours', o.business_hours, 'delivery_regions', o.delivery_regions,
+      'address', o.address, 'logo_url', o.logo_url, 'cover_url', o.cover_url,
+      'builder_enabled', coalesce((o.builder_config->>'enabled')::boolean, false)
+    ),
+    'products', coalesce((
+      select jsonb_agg(product_public_json(p) order by p.featured desc, p.sort_order, p.name)
+      from products p
+      where p.org_id = o.id and p.active and p.show_in_store
+    ), '[]'::jsonb)
+  )
+  from organizations o
+  where o.slug = p_slug and o.storefront_enabled;
+$$;

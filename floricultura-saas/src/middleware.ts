@@ -37,7 +37,7 @@ export async function middleware(request: NextRequest) {
 
   const path = request.nextUrl.pathname;
   // Página inicial, páginas legais e vitrine: públicas, sempre no tema claro, sem sessão
-  const isPublic = path === "/" || path === "/termos" || path === "/privacidade" || path.startsWith("/loja/") || path.startsWith("/s/");
+  const isPublic = path === "/" || path === "/termos" || path === "/privacidade" || path.startsWith("/loja/") || path.startsWith("/s/") || path.startsWith("/b/");
   let response: NextResponse;
   if (isPublic) {
     headers.set("x-storefront", "1");

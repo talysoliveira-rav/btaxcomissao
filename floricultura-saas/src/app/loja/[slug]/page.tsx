@@ -1,7 +1,8 @@
 /* eslint-disable @next/next/no-img-element -- fotos já otimizadas no envio */
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { AtSign, Clock, MapPin, Sparkles, Truck } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, AtSign, Clock, Flower2, MapPin, Sparkles, Truck } from "lucide-react";
 import { Track, WhatsAppLink } from "@/components/track";
 import { whatsappLink } from "@/lib/format";
 import { DAYS, fmtTime, openStatus, parseHours } from "@/lib/hours";
@@ -101,6 +102,19 @@ export default async function StorePage({ params }: Props) {
           )}
         </div>
       </section>
+
+      {store.builder_enabled && (
+        <section className="mx-auto mt-6 max-w-6xl px-4">
+          <Link href={`/loja/${store.slug}/montar`} className="flex min-h-16 items-center gap-3 rounded-2xl bg-[image:var(--rose-gradient)] px-5 py-4 text-[#fff] shadow-[0_14px_34px_-16px_rgb(219_39_119/0.6)] transition hover:brightness-105">
+            <Flower2 className="h-6 w-6 shrink-0" aria-hidden />
+            <span className="min-w-0">
+              <b className="block font-semibold">Monte seu buquê</b>
+              <span className="text-sm text-white/85">Escolha as flores, veja o preço na hora e peça pelo WhatsApp</span>
+            </span>
+            <ArrowRight className="ml-auto h-5 w-5 shrink-0" aria-hidden />
+          </Link>
+        </section>
+      )}
 
       {/* Categorias */}
       {groups.length > 1 && (
