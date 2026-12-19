@@ -345,3 +345,51 @@ returns jsonb language sql stable security definer set search_path = public as $
   from organizations o
   where o.slug = p_slug and o.storefront_enabled;
 $$;
+
+-- ---------------------------------------------------------------------
+-- Painel: confirmar solicitação → pedido normal (estoque reconferido na hora)
+-- ---------------------------------------------------------------------
+create or replace function public.confirm_bouquet(p_id uuid, p_value numeric default null)
+returns uuid language plpgsql security definer set search_path = public as $$
+declare
+  r bouquet_requests%rowtype;
+  v_value numeric(10,2);
+  v_customer uuid;
+  v_order uuid;
+  v_short text;
+begin
+  select * into r from bouquet_requests where id = p_id for update;
+  if not found or not is_member(r.org_id) then raise exception 'not_found'; end if;
+  if r.status <> 'nova' then raise exception 'already_decided'; end if;
+
+  -- reconfere estoque (bloqueia os insumos para evitar corrida entre confirmações)
+  select string_agg(s.name, ', ') into v_short
+  from bouquet_items i
+  join supplies s on s.id = i.supply_id
+  left join public.builder_stock(r.org_id) st on st.supply_id = i.supply_id
+  where i.bouquet_id = r.id and i.quantity > least(s.quantity, coalesce(st.available, s.quantity));
+  if v_short is not null then raise exception 'out_of_stock: %', v_short; end if;
+  perform 1 from supplies where id in (select supply_id from bouquet_items where bouquet_id = r.id) for update;
+
+  v_value := round(coalesce(p_value, r.final_value, r.total), 2);
+  if v_value < r.delivery_fee or v_value > 100000 then raise exception 'invalid_value'; end if;
+
+  select id into v_customer from customers where org_id = r.org_id and phone = r.customer_phone order by created_at limit 1;
+  if v_customer is null then
+    insert into customers (org_id, name, phone) values (r.org_id, r.customer_name, r.customer_phone) returning id into v_customer;
+  end if;
+
+  insert into orders (org_id, customer_id, status, fulfillment, channel, delivery_date, recipient_name, recipient_phone,
+                      address_street, address_neighborhood, card_message, delivery_fee, bouquet_id, internal_notes)
+  values (r.org_id, v_customer, 'confirmado', r.fulfillment::fulfillment_type, 'site', r.delivery_date, r.customer_name, r.customer_phone,
+          r.address, r.region_label, r.card_message, r.delivery_fee, r.id, 'Buquê montado na vitrine #' || r.code)
+  returning id into v_order;
+
+  insert into order_items (org_id, order_id, description, quantity, unit_price)
+  values (r.org_id, v_order, 'Buquê montado #' || r.code, 1, v_value - r.delivery_fee);
+
+  update bouquet_requests set status = 'confirmada', final_value = v_value, order_id = v_order, decided_at = now() where id = r.id;
+  return v_order;
+end $$;
+revoke execute on function public.confirm_bouquet(uuid, numeric) from public, anon;
+grant execute on function public.confirm_bouquet(uuid, numeric) to authenticated;

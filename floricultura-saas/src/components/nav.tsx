@@ -16,6 +16,7 @@ const GROUPS: { label?: string; items: Item[] }[] = [
     items: [
       { href: "/app", label: "Início", icon: House },
       { href: "/app/pedidos", label: "Pedidos", icon: ClipboardList },
+      { href: "/app/montador", label: "Buquês da vitrine", icon: Flower2 },
       { href: "/app/producao", label: "Produção", icon: Columns3 },
       { href: "/app/entregas", label: "Entregas", icon: Truck },
     ],

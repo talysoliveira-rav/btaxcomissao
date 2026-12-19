@@ -82,5 +82,24 @@ select pg_temp.ok((select count(*) from bouquet_requests) = 0, 'RLS: loja B não
 select pg_temp.ok((select count(*) from bouquet_items) = 0, 'RLS: loja B não lê fichas da loja A');
 reset role;
 
+-- confirmação no painel: reconfere estoque e vira pedido normal
+insert into organizations (id,name,slug,storefront_enabled,builder_config) values ('00000000-0000-0000-0000-0000000000c0','C','loja-c',true,'{"enabled":true,"min_flowers":1}');
+insert into supplies (id,org_id,name,unit,quantity,cost,in_builder,builder_kind,sale_price) values ('00000000-0000-0000-0000-0000000000c1','00000000-0000-0000-0000-0000000000c0','Rosa','haste',5,2,true,'flor',10);
+insert into supply_batches (org_id,supply_id,quantity,remaining,expires_at) values ('00000000-0000-0000-0000-0000000000c0','00000000-0000-0000-0000-0000000000c1',5,5,sp_today()+5);
+select submit_bouquet('loja-c', jsonb_build_object('items', jsonb_build_array(jsonb_build_object('id','00000000-0000-0000-0000-0000000000c1','qty',4)),'shape','classico','name','Ana','phone','(41) 99968-9701','fulfillment','retirada','date',sp_today()::text));
+insert into auth.users (id,email) values ('00000000-0000-0000-0000-0000000000cc','c@t.com');
+insert into memberships (org_id,user_id,role) values ('00000000-0000-0000-0000-0000000000c0','00000000-0000-0000-0000-0000000000cc','owner');
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000ee';
+select pg_temp.err($$select confirm_bouquet((select id from bouquet_requests where org_id='00000000-0000-0000-0000-0000000000c0'), 50)$$, 'not_found');
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000cc';
+update supplies set quantity = 3 where id = '00000000-0000-0000-0000-0000000000c1';
+select pg_temp.err($$select confirm_bouquet((select id from bouquet_requests where org_id='00000000-0000-0000-0000-0000000000c0'), 50)$$, 'out_of_stock');
+update supplies set quantity = 5 where id = '00000000-0000-0000-0000-0000000000c1';
+select confirm_bouquet((select id from bouquet_requests where org_id='00000000-0000-0000-0000-0000000000c0'), 50);
+select pg_temp.ok((select total from orders where org_id='00000000-0000-0000-0000-0000000000c0') = 50, 'confirmar cria pedido com o valor ajustado (R$ 50)');
+select pg_temp.err($$select confirm_bouquet((select id from bouquet_requests where org_id='00000000-0000-0000-0000-0000000000c0'), 50)$$, 'already_decided');
+update orders set status = 'em_producao' where org_id = '00000000-0000-0000-0000-0000000000c0';
+select pg_temp.ok((select quantity from supplies where id='00000000-0000-0000-0000-0000000000c1') = 1, 'pedido do buquê baixa a ficha (5 → 1)');
+
 select 'MONTADOR: OK';
 rollback;
