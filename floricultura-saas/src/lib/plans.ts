@@ -47,6 +47,7 @@ export const PLANS: Plan[] = [
       "Aviso de perecibilidade e taxa de perda",
       "Lista de compras inteligente por fornecedor",
       "Vitrine online com fotos e pedido pelo WhatsApp",
+      "Montador de buquê na vitrine",
       "Seleções personalizadas por cliente",
       "Ofertas do dia e desempenho da vitrine",
       "Até 5 usuários",
